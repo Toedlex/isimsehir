@@ -1,12 +1,19 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="light">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ETİKET // AVCISI — GİZLİBİLGİ Games</title>
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem("gizlibilgi_theme") || "light";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="../config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -195,7 +202,6 @@
     }
     .code-input { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 800; text-transform: uppercase; text-align: center; letter-spacing: 0.12em; }
 
-    /* LOBBY */
     .room-banner {
       display: flex;
       flex-wrap: wrap;
@@ -239,7 +245,6 @@
     .badge.ready { background: var(--success); color: #FFF; }
     .badge.locked { background: var(--success); color: #FFF; }
 
-    /* HUD */
     .timer-bar-wrap { width: 100%; height: 11px; background: var(--surface-alt); border: 2px solid var(--border); margin-bottom: 14px; overflow: hidden; }
     .timer-bar-fill { height: 100%; width: 100%; background: var(--success); transition: width 0.9s linear, background-color 0.3s ease; }
     .timer-bar-fill.warn { background: var(--warning); }
@@ -263,7 +268,6 @@
     .hud-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--text-muted); }
     .hud-value { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 800; margin-top: 2px; }
 
-    /* PRODUCT STAGE */
     .product-stage {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
@@ -282,17 +286,8 @@
       min-height: 290px;
       padding: 16px;
     }
-    .product-img-wrap img {
-      max-width: 100%;
-      max-height: 300px;
-      object-fit: contain;
-    }
-    .price-input-wrap {
-      display: flex;
-      align-items: center;
-      gap: 0;
-      margin-bottom: 12px;
-    }
+    .product-img-wrap img { max-width: 100%; max-height: 300px; object-fit: contain; }
+    .price-input-wrap { display: flex; align-items: center; gap: 0; margin-bottom: 12px; }
     .currency-prefix {
       font-family: 'JetBrains Mono', monospace;
       font-size: 22px;
@@ -303,14 +298,8 @@
       border: 2px solid var(--border);
       border-right: none;
     }
-    .price-input {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 24px;
-      font-weight: 800;
-      padding: 10px 14px;
-    }
+    .price-input { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 800; padding: 10px 14px; }
 
-    /* RESULT TABLE */
     .table-wrap { overflow-x: auto; border: 2px solid var(--border); background: var(--surface); box-shadow: var(--shadow); margin: 18px 0; }
     table { width: 100%; border-collapse: collapse; }
     th, td { border: 1.5px solid var(--border); padding: 11px 14px; text-align: left; }
@@ -366,13 +355,12 @@
     <div class="header-controls">
       <div class="status-pill">
         <span class="dot" id="connDot"></span>
-        <span id="connText">BAĞLANTI KONTROL EDİLİYOR</span>
+        <span id="connText">YEREL MOD</span>
       </div>
       <button id="themeToggle" onclick="toggleTheme()">TEMA: KOYU</button>
     </div>
   </header>
 
-  <!-- 1. GİRİŞ / ODA EKRANI -->
   <section id="view-home" class="view active">
     <div class="card" style="margin-bottom: 20px;">
       <div class="field" style="margin-bottom: 0;">
@@ -407,7 +395,6 @@
     </div>
   </section>
 
-  <!-- 2. BEKLEME LOBİSİ -->
   <section id="view-lobby" class="view">
     <div class="room-banner">
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
@@ -458,7 +445,6 @@
     </div>
   </section>
 
-  <!-- 3. OYUN EKRANI -->
   <section id="view-game" class="view">
     <div class="timer-bar-wrap">
       <div class="timer-bar-fill" id="timerBarFill"></div>
@@ -511,7 +497,6 @@
     </div>
   </section>
 
-  <!-- 4. TUR SONUCU -->
   <section id="view-result" class="view">
     <div class="room-banner">
       <div>
@@ -541,7 +526,6 @@
     </div>
   </section>
 
-  <!-- 5. FİNAL PODYUM -->
   <section id="view-final" class="view">
     <div class="card" style="text-align: center;">
       <span class="brand-badge">ETİKET // AVCISI</span>
@@ -558,25 +542,52 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // =========================================================================
-  // 1. SUPABASE YAPILANDIRMASI (BURAYA KENDİ PROJE BİLGİLERİNİ YAPIŞTIR)
-  // =========================================================================
-  const SUPABASE_URL = "https://rljndwbujbuymyrbhmns.supabase.co";      // Örn: "https://rljndwbujbuymyrbhmns.supabase.co"
-  const SUPABASE_ANON_KEY = "sb_publishable_EYjZpqn6rFgHed8y6jZrGg_5V8Dvipn"; // Örn: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  const cfg = window.GIZLIBILGI_CONFIG || {};
+  const SERVER_URL = (cfg.SERVER_URL || "").trim();
+  const SERVER_KEY = (cfg.SERVER_KEY || "").trim();
 
   let client = null;
   let roomChannel = null;
   let isServerReady = false;
 
-  if (SERVER_URL && SERVER_KEY && window.supabase) {
+  function initServerConnection() {
+    const dot = document.getElementById("connDot");
+    const text = document.getElementById("connText");
+
+    if (!SERVER_URL || !SERVER_KEY || !window.supabase) {
+      isServerReady = false;
+      dot.className = "dot";
+      text.textContent = "YEREL MOD";
+      return;
+    }
+
     try {
       client = window.supabase.createClient(SERVER_URL, SERVER_KEY);
       isServerReady = true;
-    } catch (e) { console.error(e); }
+      dot.className = "dot online";
+      text.textContent = "SUNUCU HAZIR";
+    } catch (e) {
+      console.error(e);
+      isServerReady = false;
+      dot.className = "dot";
+      text.textContent = "YEREL MOD";
+    }
+  }
+  initServerConnection();
+
+  function syncThemeButton() {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    document.getElementById("themeToggle").textContent = current === "dark" ? "TEMA: AÇIK" : "TEMA: KOYU";
   }
 
-  document.getElementById("connDot").className = isServerReady ? "dot online" : "dot";
-  document.getElementById("connText").textContent = isServerReady ? "SUNUCU HAZIR" : "YEREL MOD";
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    const next = current === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("gizlibilgi_theme", next);
+    syncThemeButton();
+  }
+  syncThemeButton();
 
   const myId = "p_" + Math.random().toString(36).substring(2, 9);
   let productPool = [];
@@ -591,16 +602,9 @@
     currentProduct: null,
     timer: 35,
     timerInterval: null,
-    guesses: {}, // { playerId: { value, locked } }
+    guesses: {},
     myLocked: false
   };
-
-  function toggleTheme() {
-    const html = document.documentElement;
-    const isDark = html.getAttribute("data-theme") === "dark";
-    html.setAttribute("data-theme", isDark ? "light" : "dark");
-    document.getElementById("themeToggle").textContent = isDark ? "TEMA: KOYU" : "TEMA: AÇIK";
-  }
 
   function showToast(msg) {
     const t = document.getElementById("toast");
@@ -785,7 +789,6 @@
     switchView("view-home");
   }
 
-  // Ücretsiz DummyJSON API'den ürün havuzu çek
   async function ensureProducts() {
     if (productPool.length > 0) return;
     try {
