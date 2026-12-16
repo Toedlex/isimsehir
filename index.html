@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İSİM // ŞEHİR — Online Swiss Grid Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <!-- Supabase JS SDK v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg: #F4F4F0;
+      --surface: #FFFFFF;
+      --surface-alt: #EAEAE4;
+      --text: #111111;
+      --text-muted: #5A5A55;
+      --border: #111111;
+      --border-subtle: #CCCCCC;
+      --accent: #FF3B00;
+      --accent-fg: #FFFFFF;
+      --success: #008A3E;
+      --warning: #D97706;
+      --danger: #DC2626;
+      --grid-line: rgba(17, 17, 17, 0.06);
+      --shadow: 4px 4px 0px #111111;
+      --shadow-sm: 2px 2px 0px #111111;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0D0D0D;
+      --surface: #161616;
+      --surface-alt: #202020;
+      --text: #F2F2EE;
+      --text-muted: #999992;
+      --border: #F2F2EE;
+      --border-subtle: #333333;
+      --accent: #FF4D1A;
+      --accent-fg: #0D0D0D;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --grid-line: rgba(255, 255, 255, 0.05);
+      --shadow: 4px 4px 0px #F2F2EE;
+      --shadow-sm: 2px 2px 0px #F2F2EE;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 32px 32px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      line-height: 1.4;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* TOP HEADER */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 8px;
+      border: 1.5px solid var(--border);
+      letter-spacing: 0.06em;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+    .dot.online { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .dot.offline { background: var(--danger); }
+
+    /* BUTTONS & INPUTS */
+    button {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px var(--border);
+    }
+
+    button:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--border);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    button.success {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    input, select {
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 10px 12px;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+    }
+
+    /* VIEWS */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* GRID CARDS */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .step-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .code-input {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      text-align: center;
+    }
+
+    /* LOBBY */
+    .room-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+    }
+
+    .room-code-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .room-code-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: var(--surface-alt);
+      padding: 4px 14px;
+      border: 2px solid var(--border);
+    }
+
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+    }
+
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+    }
+
+    .badge.host { background: var(--accent); color: var(--accent-fg); }
+    .badge.ready { background: var(--success); color: #FFF; }
+    .badge.bot { background: var(--text); color: var(--bg); }
+
+    /* GAMEPLAY */
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 720px) {
+      .hud { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .hud-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hud-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .hud-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    .hud-value.letter { color: var(--accent); font-size: 34px; }
+    .hud-value.urgent { color: var(--danger); animation: pulse 0.7s infinite alternate; }
+
+    @keyframes pulse {
+      from { opacity: 1; }
+      to { opacity: 0.45; }
+    }
+
+    .powerups-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .cat-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 14px;
+      position: relative;
+    }
+
+    .cat-card.doubled {
+      border-color: var(--accent);
+      box-shadow: 3px 3px 0px var(--accent);
+    }
+
+    .cat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .cat-name {
+      font-weight: 800;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .mult-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 7px;
+    }
+
+    .mult-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .cat-input {
+      font-size: 17px;
+      font-weight: 700;
+      padding: 11px 12px;
+    }
+
+    .cat-input.invalid-prefix {
+      border-color: var(--danger);
+      background: rgba(220, 38, 38, 0.07);
+    }
+
+    .panic-banner {
+      display: none;
+      background: var(--danger);
+      color: #FFFFFF;
+      border: 2px solid var(--border);
+      padding: 12px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .panic-banner.active { display: block; }
+
+    /* REVIEW TABLE */
+    .table-wrap {
+      overflow-x: auto;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+    }
+
+    th, td {
+      border: 1.5px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .ans-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ans-word {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .ans-word.rejected {
+      text-decoration: line-through;
+      color: var(--danger);
+      opacity: 0.65;
+    }
+
+    .vote-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 7px;
+      box-shadow: none;
+    }
+
+    .vote-btn.ok { background: var(--success); color: #FFF; }
+    .vote-btn.no { background: var(--danger); color: #FFF; }
+
+    .pts-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    /* PODIUM */
+    .podium {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .podium-card {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .podium-card.first {
+      border-color: var(--accent);
+      box-shadow: 5px 5px 0px var(--accent);
+    }
+
+    .rank-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .podium-name {
+      font-size: 20px;
+      font-weight: 900;
+      margin: 6px 0;
+    }
+
+    .podium-score {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      border: 2px solid var(--accent);
+      padding: 12px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="brand">
+      <span class="brand-badge">SWISS // GRID</span>
+      <h1>İSİM ŞEHİR ONLINE</h1>
+    </div>
+    <div class="header-controls">
+      <div class="status-pill" id="connStatus">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">BAĞLANTI KONTROL EDİLİYOR</span>
+      </div>
+      <button id="soundToggle" onclick="toggleSound()">SES: AÇIK</button>
+      <button id="themeToggle" onclick="toggleTheme()">TEMA: KOYU</button>
+    </div>
+  </header>
+
+  <!-- 1. GİRİŞ / ODA EKRANI -->
+  <section id="view-home" class="view active">
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="field" style="margin-bottom: 0;">
+        <label for="playerNameInput">OYUNCU TAKMA ADIN</label>
+        <input type="text" id="playerNameInput" maxlength="18" placeholder="Örn: Toedlex" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">YENİ ODA KUR</span>
+          <span class="step-tag">KURUCU</span>
+        </div>
+        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 18px;">
+          #124G formatında özel bir oda kodu oluştur, kuralları belirle ve arkadaşlarını davet et.
+        </p>
+        <button class="primary" style="width: 100%; padding: 13px;" onclick="createRoom()">
+          + YENİ ODA OLUŞTUR
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">ODAYA KATIL</span>
+          <span class="step-tag">DAVETLİ</span>
+        </div>
+        <div class="field">
+          <label for="joinCodeInput">ODA KODU (#124G GİBİ)</label>
+          <input type="text" id="joinCodeInput" class="code-input" maxlength="6" placeholder="#124G" />
+        </div>
+        <button style="width: 100%; padding: 13px;" onclick="joinRoom()">
+          ODAYA BAĞLAN →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. BEKLEME LOBİSİ -->
+  <section id="view-lobby" class="view">
+    <div class="room-banner">
+      <div class="room-code-box">
+        <div>
+          <div class="hud-label">AKTİF ODA KODU</div>
+          <div class="room-code-display" id="lobbyRoomCode">#000X</div>
+        </div>
+        <button onclick="copyRoomCode()">KODU KOPYALA</button>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button id="readyBtn" onclick="toggleReady()">HAZIRIM</button>
+        <button id="startMatchBtn" class="primary" style="display:none;" onclick="hostStartMatch()">MAÇI BAŞLAT →</button>
+        <button class="danger" onclick="leaveRoom()">ODADAN ÇIK</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">LOBİDEKİ OYUNCULAR (<span id="playerCount">1</span>)</span>
+          <span class="step-tag">CANLI</span>
+        </div>
+        <div class="player-list" id="lobbyPlayerList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">ODA AYARLARI</span>
+          <span class="step-tag" id="settingsRoleTag">KURUCU KONTROLÜ</span>
+        </div>
+        <div class="field">
+          <label>TUR SAYISI</label>
+          <select id="settingRounds" onchange="hostSyncSettings()">
+            <option value="3">3 TUR (HIZLI)</option>
+            <option value="5" selected>5 TUR (STANDART)</option>
+            <option value="7">7 TUR (MARATON)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>TUR SÜRESİ</label>
+          <select id="settingDuration" onchange="hostSyncSettings()">
+            <option value="45">45 SANİYE</option>
+            <option value="60" selected>60 SANİYE</option>
+            <option value="90">90 SANİYE</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label>YAPAY ZEKA BOT RAKİP</label>
+          <select id="settingBot" onchange="hostSyncSettings()">
+            <option value="none">BOT YOK (SADECE OYUNCULAR)</option>
+            <option value="usta">AI BOT: USTA SEVİYE</option>
+            <option value="efsane">AI BOT: EFSANE SEVİYE</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. OYUN EKRANI -->
+  <section id="view-game" class="view">
+    <div class="panic-banner" id="panicBanner">
+      ⚡ BİR OYUNCU "ELİM BİTTİ" DEDİ! SON 10 SANİYE GERİ SAYIMI BAŞLADI!
+    </div>
+
+    <div class="hud">
+      <div class="hud-box">
+        <span class="hud-label">AKTİF HARF</span>
+        <span class="hud-value letter" id="hudLetter">?</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">KALAN SÜRE</span>
+        <span class="hud-value" id="hudTimer">60</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">TUR</span>
+        <span class="hud-value" id="hudRound">1 / 5</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">TOPLAM PUANIN</span>
+        <span class="hud-value" id="hudScore">0</span>
+      </div>
+    </div>
+
+    <div class="powerups-bar">
+      <button id="btnHint" onclick="useHint()">💡 HARF İPUCU (1)</button>
+      <button id="btnTime" onclick="useExtraTime()">⏱ +10 SANİYE (1)</button>
+      <span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-muted); align-self:center;">
+        * Her tur tek bir kategoride <strong>2X PUAN</strong> çarpanı seçebilirsin.
+      </span>
+    </div>
+
+    <div class="categories-grid" id="categoriesGrid"></div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+      <span class="mono" style="font-size: 12px; color: var(--text-muted);">
+        Tüm alanları doldurduğunda veya süreyi kesmek istediğinde bas:
+      </span>
+      <button class="primary" id="finishEarlyBtn" style="padding: 14px 26px; font-size: 15px;" onclick="triggerElimBitti()">
+        ⚡ ELİM BİTTİ (10 SN BAŞLAT)
+      </button>
+    </div>
+  </section>
+
+  <!-- 4. TUR SONU HAKEMLİK MATRİSİ -->
+  <section id="view-review" class="view">
+    <div class="room-banner">
+      <div>
+        <div class="hud-label">TUR DEĞERLENDİRME & CANLI HAKEMLİK</div>
+        <h2 style="font-size: 22px; font-weight: 900;">HARF: <span id="reviewLetter" style="color:var(--accent);">A</span> — TUR <span id="reviewRound">1</span></h2>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <span class="mono" style="font-size: 12px; color: var(--text-muted);" id="reviewWaitText">Kurucu sonraki tura geçebilir</span>
+        <button id="nextRoundBtn" class="primary" style="display:none;" onclick="hostNextRound()">SONRAKİ TURA GEÇ →</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr id="reviewTableHead"></tr>
+        </thead>
+        <tbody id="reviewTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. MAÇ SONU PODYUM -->
+  <section id="view-final" class="view">
+    <div class="card" style="text-align: center;">
+      <span class="brand-badge">MAÇ TAMAMLANDI</span>
+      <h2 style="font-size: 32px; font-weight: 900; margin-top: 10px;">FİNAL SKOR TABLOSU</h2>
+      <p style="color: var(--text-muted); font-size: 14px;">Tüm turlar tamamlandı. İşte odanın sıralaması:</p>
+
+      <div class="podium" id="finalPodium"></div>
+
+      <div style="margin-top: 20px; display: flex; justify-content: center; gap: 12px;">
+        <button class="primary" onclick="returnToLobby()">LOBİYE DÖN</button>
+        <button onclick="leaveRoom()">ANA MENÜ</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // =========================================================================
+  // 1. SUPABASE YAPILANDIRMASI (BURAYA KENDİ PROJE BİLGİLERİNİ YAPIŞTIR)
+  // =========================================================================
+  const SUPABASE_URL = "https://rljndwbujbuymyrbhmns.supabase.co";      // Örn: "https://xyzcompany.supabase.co"
+  const SUPABASE_ANON_KEY = "sb_publishable_EYjZpqn6rFgHed8y6jZrGg_5V8Dvipn"; // Örn: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+  let supabaseClient = null;
+  let roomChannel = null;
+  let isSupabaseReady = false;
+
+  if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
+    try {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      isSupabaseReady = true;
+    } catch (e) {
+      console.error("Supabase başlatılamadı:", e);
+    }
+  }
+
+  function updateConnectionUI() {
+    const dot = document.getElementById("connDot");
+    const text = document.getElementById("connText");
+    if (isSupabaseReady) {
+      dot.className = "dot online";
+      text.textContent = "SUPABASE REALTIME HAZIR";
+    } else {
+      dot.className = "dot";
+      text.textContent = "YEREL MOD (SUPABASE KEY BOŞ)";
+    }
+  }
+  updateConnectionUI();
+
+  // =========================================================================
+  // 2. OYUN VERİLERİ & SÖZLÜK HAVUZU
+  // =========================================================================
+  const CATEGORIES = ["İSİM", "ŞEHİR", "HAYVAN", "BİTKİ", "EŞYA", "ÜLKE"];
+  const LETTERS = ["A", "B", "C", "Ç", "D", "E", "F", "G", "H", "I", "İ", "K", "L", "M", "N", "O", "Ö", "P", "R", "S", "Ş", "T", "U", "Ü", "V", "Y", "Z"];
+
+  const WORD_BANK = {
+    "A": { "İSİM": ["Ahmet", "Aslı", "Arda", "Aylin"], "ŞEHİR": ["Ankara", "Adana", "Antalya", "Aydın"], "HAYVAN": ["Aslan", "At", "Ayı", "Akbaba"], "BİTKİ": ["Ayçiçeği", "Arpa", "Ahududu", "Akasya"], "EŞYA": ["Ayna", "Anahtar", "Araba", "Askı"], "ÜLKE": ["Almanya", "Arjantin", "Avusturya", "Azerbaycan"] },
+    "B": { "İSİM": ["Burak", "Berk", "Bahar", "Buse"], "ŞEHİR": ["Bursa", "Bolu", "Balıkesir", "Batman"], "HAYVAN": ["Balina", "Baykuş", "Boğa", "Bülbül"], "BİTKİ": ["Biber", "Badem", "Buğday", "Begonya"], "EŞYA": ["Bardak", "Bıçak", "Bilgisayar", "Bavul"], "ÜLKE": ["Brezilya", "Belçika", "Bulgaristan", "Bolivya"] },
+    "C": { "İSİM": ["Can", "Cem", "Ceren", "Ceyda"], "ŞEHİR": ["Ceyhan", "Cizre"], "HAYVAN": ["Ceylan", "Civciv", "Cırcırböceği"], "BİTKİ": ["Ceviz", "Civanperçemi"], "EŞYA": ["Cetvel", "Cüzdan", "Cam", "Ceket"], "ÜLKE": ["Cezayir", "Cibuti"] },
+    "Ç": { "İSİM": ["Çağrı", "Çetin", "Çiğdem", "Çınar"], "ŞEHİR": ["Çanakkale", "Çorum", "Çankırı"], "HAYVAN": ["Çita", "Çakal", "Çekirge"], "BİTKİ": ["Çilek", "Çam", "Çınar", "Çay"], "EŞYA": ["Çanta", "Çatal", "Çekiç", "Çorap"], "ÜLKE": ["Çin", "Çekya", "Çad"] },
+    "D": { "İSİM": ["Deniz", "Doruk", "Derya", "Damla"], "ŞEHİR": ["Denizli", "Diyarbakır", "Düzce"], "HAYVAN": ["Deve", "Domuz", "Doğan", "Delfin"], "BİTKİ": ["Domates", "Dut", "Defne", "Dereotu"], "EŞYA": ["Dolap", "Defter", "Dürbün", "Düğme"], "ÜLKE": ["Danimarka", "Dominik"] },
+    "E": { "İSİM": ["Emre", "Ece", "Eren", "Elif"], "ŞEHİR": ["Eskişehir", "Erzurum", "Edirne", "Elazığ"], "HAYVAN": ["Eşek", "Engerek", "Ebabil"], "BİTKİ": ["Elma", "Erik", "Enginar", "Ebegümeci"], "EŞYA": ["Elbise", "Eldiven", "Ekran", "Etiket"], "ÜLKE": ["Endonezya", "Estonya", "Etiyopya", "Ekvador"] },
+    "F": { "İSİM": ["Furkan", "Fatih", "Funda", "Filiz"], "ŞEHİR": ["Fethiye", "Fatsa"], "HAYVAN": ["Fil", "Fare", "Fok", "Flamingo"], "BİTKİ": ["Fındık", "Fıstık", "Fasulye", "Fesleğen"], "EŞYA": ["Fırça", "Fincan", "Fener", "Fermuar"], "ÜLKE": ["Fransa", "Finlandiya", "Filipinler", "Fas"] },
+    "G": { "İSİM": ["Gökhan", "Gizem", "Gamze", "Güney"], "ŞEHİR": ["Gaziantep", "Giresun", "Gümüşhane"], "HAYVAN": ["Geyik", "Goril", "Gergedan", "Güvercin"], "BİTKİ": ["Gül", "Greyfurt", "Gelincik"], "EŞYA": ["Gözlük", "Gitar", "Gazete", "Gemi"], "ÜLKE": ["Gürcistan", "Gana", "Guatemala"] },
+    "H": { "İSİM": ["Hakan", "Hande", "Hasan", "Hilal"], "ŞEHİR": ["Hatay", "Hakkari"], "HAYVAN": ["Horoz", "Hamster", "Hamsi", "Hindi"], "BİTKİ": ["Havuç", "Hurma", "Ihlamur", "Hindiba"], "EŞYA": ["Halı", "Havlu", "Hoparlör", "Hırka"], "ÜLKE": ["Hollanda", "Hindistan", "Hırvatistan", "Honduras"] },
+    "I": { "İSİM": ["Irmak", "Işıl", "Ilgaz"], "ŞEHİR": ["Isparta", "Iğdır"], "HAYVAN": ["Istakoz", "Iguana"], "BİTKİ": ["Ihlamur", "Ispanak", "Isırgan"], "EŞYA": ["Izgara", "Işıldak"], "ÜLKE": ["Irak"] },
+    "İ": { "İSİM": ["İbrahim", "İrem", "İlker", "İpek"], "ŞEHİR": ["İstanbul", "İzmir", "İzmit"], "HAYVAN": ["İnek", "İguana", "İspinoz"], "BİTKİ": ["İncir", "İğde"], "EŞYA": ["İğne", "İp", "İskemle"], "ÜLKE": ["İtalya", "İspanya", "İngiltere", "İsveç", "İsviçre"] },
+    "K": { "İSİM": ["Kaan", "Kerem", "Kübra", "Kıvanç"], "ŞEHİR": ["Konya", "Kayseri", "Kocaeli", "Kars"], "HAYVAN": ["Kedi", "Köpek", "Kartal", "Kaplan"], "BİTKİ": ["Kiraz", "Karpuz", "Kayısı", "Karanfil"], "EŞYA": ["Kalem", "Kitap", "Koltuk", "Klavye"], "ÜLKE": ["Kanada", "Kore", "Katar", "Küba"] },
+    "L": { "İSİM": ["Levent", "Lale", "Leyla"], "ŞEHİR": ["Lüleburgaz", "Londra"], "HAYVAN": ["Leylek", "Lama", "Leopar"], "BİTKİ": ["Limon", "Lale", "Lahana", "Lavanta"], "EŞYA": ["Lamba", "Leğen", "Lastik"], "ÜLKE": ["Litvanya", "Letonya", "Lübnan", "Libya"] },
+    "M": { "İSİM": ["Mert", "Melis", "Murat", "Merve"], "ŞEHİR": ["Mersin", "Muğla", "Malatya", "Manisa"], "HAYVAN": ["Maymun", "Martı", "Manda", "Midye"], "BİTKİ": ["Muz", "Mandalina", "Maydanoz", "Menekşe"], "EŞYA": ["Masa", "Makas", "Monitör", "Mikrofon"], "ÜLKE": ["Meksika", "Mısır", "Macaristan", "Fas"] },
+    "N": { "İSİM": ["Naz", "Nehir", "Nihat", "Nur"], "ŞEHİR": ["Niğde", "Nevşehir"], "HAYVAN": ["Narval", "Nilüfer Böceği"], "BİTKİ": ["Nar", "Nane", "Nergis", "Nohut"], "EŞYA": ["Nal", "Nevresim", "Not Defteri"], "ÜLKE": ["Norveç", "Nijerya", "Nepal"] },
+    "O": { "İSİM": ["Onur", "Okan", "Oğuz", "Orhan"], "ŞEHİR": ["Ordu", "Osmaniye"], "HAYVAN": ["Orangutan", "Orkinos"], "BİTKİ": ["Okaliptüs", "Orkide", "Ot"], "EŞYA": ["Ok", "Oklava", "Oyuncak"], "ÜLKE": ["Umman"] },
+    "Ö": { "İSİM": ["Ömer", "Özge", "Özgür", "Özlem"], "ŞEHİR": ["Ödemiş"], "HAYVAN": ["Ördek", "Örümcek", "Öküz"], "BİTKİ": ["Ökseotu"], "EŞYA": ["Önlük", "Örtü"], "ÜLKE": ["Özbekistan"] },
+    "P": { "İSİM": ["Pınar", "Polat", "Pelin"], "ŞEHİR": ["Polatlı", "Paris"], "HAYVAN": ["Penguen", "Papağan", "Panda", "Panter"], "BİTKİ": ["Portakal", "Patates", "Papatya", "Pırasa"], "EŞYA": ["Pencere", "Perde", "Piyano", "Pil"], "ÜLKE": ["Portekiz", "Polonya", "Pakistan", "Peru"] },
+    "R": { "İSİM": ["Rüzgar", "Rana", "Recep", "Rüya"], "ŞEHİR": ["Rize", "Roma"], "HAYVAN": ["Rakun", "Ren Geyiği"], "BİTKİ": ["Roka", "Rezene", "Reyhan"], "EŞYA": ["Radyo", "Resim", "Rende", "Ranza"], "ÜLKE": ["Rusya", "Romanya", "Ruanda"] },
+    "S": { "İSİM": ["Selin", "Serkan", "Sinan", "Seda"], "ŞEHİR": ["Samsun", "Sivas", "Sinop", "Sakarya"], "HAYVAN": ["Sincap", "Sinek", "Serçe", "Sansar"], "BİTKİ": ["Salatalık", "Soğan", "Sarımsak", "Sümbül"], "EŞYA": ["Saat", "Sandalye", "Sepet", "Silgi"], "ÜLKE": ["Sırbistan", "Singapur", "Senegal", "Suriye"] },
+    "Ş": { "İSİM": ["Şeyma", "Şahin", "Şebnem"], "ŞEHİR": ["Şanlıurfa", "Şırnak"], "HAYVAN": ["Şahin", "Şempanze"], "BİTKİ": ["Şeftali", "Şalgam", "Şakayık"], "EŞYA": ["Şapka", "Şemsiye", "Şişe", "Şarj Aleti"], "ÜLKE": ["Şili"] },
+    "T": { "İSİM": ["Tarık", "Tuğba", "Tolga", "Tuna"], "ŞEHİR": ["Trabzon", "Tekirdağ", "Tokat"], "HAYVAN": ["Tavşan", "Tilki", "Tavuk", "Timsah"], "BİTKİ": ["Turp", "Tarçın", "Tere"], "EŞYA": ["Tabak", "Telefon", "Tencere", "Televizyon"], "ÜLKE": ["Türkiye", "Tunus", "Tayland", "Tanzanya"] },
+    "U": { "İSİM": ["Umut", "Uğur", "Ufuk", "Utku"], "ŞEHİR": ["Uşak", "Urfa"], "HAYVAN": ["Uğur Böceği", "Uskumru"], "BİTKİ": ["Unutma Beni"], "EŞYA": ["Uçak", "Ustura"], "ÜLKE": ["Ukrayna", "Uruguay", "Uganda"] },
+    "Ü": { "İSİM": ["Ümit", "Ülkü", "Ünal"], "ŞEHİR": ["Ürgüp", "Ünye"], "HAYVAN": ["Üveyik"], "BİTKİ": ["Üzüm", "Üzerlik"], "EŞYA": ["Ütü"], "ÜLKE": ["Ürdün"] },
+    "V": { "İSİM": ["Volkan", "Veli", "Vildan"], "ŞEHİR": ["Van", "Viyana"], "HAYVAN": ["Vaşak", "Vatoz"], "BİTKİ": ["Vişne", "Vanilya"], "EŞYA": ["Vazo", "Valiz", "Vida"], "ÜLKE": ["Vietnam", "Venezuela", "Vatikan"] },
+    "Y": { "İSİM": ["Yusuf", "Yağmur", "Yasin", "Yeliz"], "ŞEHİR": ["Yozgat", "Yalova"], "HAYVAN": ["Yılan", "Yunus", "Yarasa", "Yengeç"], "BİTKİ": ["Yonca", "Yulaf", "Yasemin"], "EŞYA": ["Yastık", "Yorgan", "Yüzük", "Yatak"], "ÜLKE": ["Yunanistan", "Yemen"] },
+    "Z": { "İSİM": ["Zeynep", "Zafer", "Zehra", "Zeki"], "ŞEHİR": ["Zonguldak", "Zürih"], "HAYVAN": ["Zürafa", "Zebra"], "BİTKİ": ["Zeytin", "Zencefil", "Zambak"], "EŞYA": ["Zarf", "Zil", "Zincir"], "ÜLKE": ["Zambiya", "Zimbabve"] }
+  };
+
+  // =========================================================================
+  // 3. OYUN DURUMU (STATE)
+  // =========================================================================
+  const myId = "p_" + Math.random().toString(36).substring(2, 9);
+  let state = {
+    roomCode: "",
+    isHost: false,
+    playerName: "",
+    isReady: false,
+    players: {}, // { id: { id, name, isHost, isReady, score, isBot } }
+    settings: {
+      rounds: 5,
+      duration: 60,
+      bot: "none"
+    },
+    currentRound: 1,
+    usedLetters: [],
+    currentLetter: "A",
+    timer: 60,
+    timerInterval: null,
+    panicTriggered: false,
+    doubledCat: null,
+    usedHint: false,
+    usedTime: false,
+    roundSubmissions: {}, // { playerId: { answers: {}, doubledCat: null } }
+    votes: {} // { "playerId_cat": true/false }
+  };
+
+  // =========================================================================
+  // 4. SES SENTEZLEYİCİ & TEMA
+  // =========================================================================
+  let soundEnabled = true;
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playTone(freq, type = "sine", dur = 0.08, vol = 0.08) {
+    if (!soundEnabled) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById("soundToggle").textContent = soundEnabled ? "SES: AÇIK" : "SES: KAPALI";
+  }
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-theme") === "dark";
+    html.setAttribute("data-theme", isDark ? "light" : "dark");
+    document.getElementById("themeToggle").textContent = isDark ? "TEMA: KOYU" : "TEMA: AÇIK";
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 3200);
+  }
+
+  function switchView(viewId) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById(viewId).classList.add("active");
+  }
+
+  // =========================================================================
+  // 5. SUPABASE REALTIME KANAL & ODA YÖNETİMİ (#124G)
+  // =========================================================================
+  function generateRoomCode() {
+    const nums = Math.floor(100 + Math.random() * 900);
+    const char = "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)];
+    return `#${nums}${char}`;
+  }
+
+  function getValidPlayerName() {
+    const val = document.getElementById("playerNameInput").value.trim();
+    if (!val) {
+      const rnd = "Oyuncu_" + Math.floor(100 + Math.random() * 900);
+      document.getElementById("playerNameInput").value = rnd;
+      return rnd;
+    }
+    return val;
+  }
+
+  function createRoom() {
+    state.playerName = getValidPlayerName();
+    state.roomCode = generateRoomCode();
+    state.isHost = true;
+    state.isReady = true;
+    connectToRoomChannel();
+  }
+
+  function joinRoom() {
+    state.playerName = getValidPlayerName();
+    let code = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+    if (!code) {
+      showToast("Lütfen geçerli bir oda kodu girin (Örn: #124G)");
+      return;
+    }
+    if (!code.startsWith("#")) code = "#" + code;
+    state.roomCode = code;
+    state.isHost = false;
+    state.isReady = false;
+    connectToRoomChannel();
+  }
+
+  function connectToRoomChannel() {
+    if (roomChannel && supabaseClient) {
+      supabaseClient.removeChannel(roomChannel);
+    }
+
+    state.players = {
+      [myId]: {
+        id: myId,
+        name: state.playerName,
+        isHost: state.isHost,
+        isReady: state.isReady,
+        score: 0,
+        isBot: false
+      }
+    };
+
+    document.getElementById("lobbyRoomCode").textContent = state.roomCode;
+    setupLobbyPermissions();
+    renderLobbyPlayers();
+    switchView("view-lobby");
+    playTone(520, "triangle", 0.12);
+
+    if (!isSupabaseReady) {
+      showToast("Yerel modda oda açıldı. Çoklu cihaz için Supabase URL/Key ekleyin.");
+      return;
+    }
+
+    const cleanTopic = "isim-sehir-" + state.roomCode.replace("#", "");
+    roomChannel = supabaseClient.channel(cleanTopic, {
+      config: { presence: { key: myId } }
+    });
+
+    // Presence Senkronizasyonu (Odaya giren / çıkan oyuncular)
+    roomChannel.on("presence", { event: "sync" }, () => {
+      const presenceState = roomChannel.presenceState();
+      const updatedPlayers = {};
+
+      Object.keys(presenceState).forEach(key => {
+        const pData = presenceState[key][0];
+        if (pData) {
+          const existingScore = state.players[pData.id]?.score || 0;
+          updatedPlayers[pData.id] = { ...pData, score: existingScore };
+        }
+      });
+
+      // Kurucu bot eklediyse koru
+      if (state.settings.bot !== "none") {
+        updatedPlayers["ai_bot"] = createBotObject();
+      }
+
+      state.players = updatedPlayers;
+      renderLobbyPlayers();
+    });
+
+    // Broadcast Olayları
+    roomChannel.on("broadcast", { event: "settings_update" }, ({ payload }) => {
+      state.settings = payload;
+      applySettingsToUI();
+      renderLobbyPlayers();
+    });
+
+    roomChannel.on("broadcast", { event: "round_start" }, ({ payload }) => {
+      startRoundClient(payload);
+    });
+
+    roomChannel.on("broadcast", { event: "elim_bitti" }, ({ payload }) => {
+      handleElimBittiEvent(payload.byName);
+    });
+
+    roomChannel.on("broadcast", { event: "submit_answers" }, ({ payload }) => {
+      state.roundSubmissions[payload.playerId] = {
+        answers: payload.answers,
+        doubledCat: payload.doubledCat
+      };
+      checkAllSubmissionsArrived();
+    });
+
+    roomChannel.on("broadcast", { event: "vote_toggle" }, ({ payload }) => {
+      state.votes[payload.key] = payload.valid;
+      renderReviewTable();
+    });
+
+    roomChannel.on("broadcast", { event: "match_end" }, ({ payload }) => {
+      state.players = payload.players;
+      showFinalPodium();
+    });
+
+    roomChannel.on("broadcast", { event: "back_to_lobby" }, () => {
+      switchView("view-lobby");
+    });
+
+    roomChannel.subscribe(async (status) => {
+      if (status === "SUBSCRIBED") {
+        await trackMyPresence();
+        showToast(`${state.roomCode} odasına bağlanıldı!`);
+      }
+    });
+  }
+
+  async function trackMyPresence() {
+    if (!roomChannel || !isSupabaseReady) return;
+    await roomChannel.track({
+      id: myId,
+      name: state.playerName,
+      isHost: state.isHost,
+      isReady: state.isReady,
+      isBot: false
+    });
+  }
+
+  function sendBroadcast(event, payload) {
+    if (roomChannel && isSupabaseReady) {
+      roomChannel.send({ type: "broadcast", event, payload });
+    }
+  }
+
+  function setupLobbyPermissions() {
+    const isHost = state.isHost;
+    document.getElementById("startMatchBtn").style.display = isHost ? "inline-block" : "none";
+    document.getElementById("readyBtn").style.display = isHost ? "none" : "inline-block";
+    document.getElementById("settingRounds").disabled = !isHost;
+    document.getElementById("settingDuration").disabled = !isHost;
+    document.getElementById("settingBot").disabled = !isHost;
+    document.getElementById("settingsRoleTag").textContent = isHost ? "SEN KURUCUSUN" : "SADECE İZLEME";
+  }
+
+  function createBotObject() {
+    const label = state.settings.bot === "efsane" ? "AI BOT (EFSANE)" : "AI BOT (USTA)";
+    return {
+      id: "ai_bot",
+      name: label,
+      isHost: false,
+      isReady: true,
+      score: state.players["ai_bot"]?.score || 0,
+      isBot: true
+    };
+  }
+
+  function hostSyncSettings() {
+    if (!state.isHost) return;
+    state.settings.rounds = parseInt(document.getElementById("settingRounds").value, 10);
+    state.settings.duration = parseInt(document.getElementById("settingDuration").value, 10);
+    state.settings.bot = document.getElementById("settingBot").value;
+
+    if (state.settings.bot !== "none") {
+      state.players["ai_bot"] = createBotObject();
+    } else {
+      delete state.players["ai_bot"];
+    }
+
+    renderLobbyPlayers();
+    sendBroadcast("settings_update", state.settings);
+  }
+
+  function applySettingsToUI() {
+    document.getElementById("settingRounds").value = state.settings.rounds;
+    document.getElementById("settingDuration").value = state.settings.duration;
+    document.getElementById("settingBot").value = state.settings.bot;
+
+    if (state.settings.bot !== "none") {
+      state.players["ai_bot"] = createBotObject();
+    } else {
+      delete state.players["ai_bot"];
+    }
+  }
+
+  async function toggleReady() {
+    state.isReady = !state.isReady;
+    const btn = document.getElementById("readyBtn");
+    btn.textContent = state.isReady ? "HAZIR ✔" : "HAZIRIM";
+    btn.classList.toggle("success", state.isReady);
+    state.players[myId].isReady = state.isReady;
+    renderLobbyPlayers();
+    await trackMyPresence();
+  }
+
+  function renderLobbyPlayers() {
+    const list = document.getElementById("lobbyPlayerList");
+    const playersArr = Object.values(state.players);
+    document.getElementById("playerCount").textContent = playersArr.length;
+
+    list.innerHTML = playersArr.map(p => `
+      <div class="player-row">
+        <div class="player-info">
+          <span>${escapeHtml(p.name)} ${p.id === myId ? "(Sen)" : ""}</span>
+          ${p.isHost ? '<span class="badge host">KURUCU</span>' : ''}
+          ${p.isBot ? '<span class="badge bot">YAPAY ZEKA</span>' : ''}
+        </div>
+        <div>
+          <span class="badge ${p.isReady ? 'ready' : ''}">${p.isReady ? 'HAZIR' : 'BEKLİYOR'}</span>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function copyRoomCode() {
+    navigator.clipboard.writeText(state.roomCode);
+    showToast(`Oda kodu kopyalandı: ${state.roomCode}`);
+  }
+
+  function leaveRoom() {
+    clearInterval(state.timerInterval);
+    if (roomChannel && supabaseClient) {
+      supabaseClient.removeChannel(roomChannel);
+      roomChannel = null;
+    }
+    switchView("view-home");
+  }
+
+  // =========================================================================
+  // 6. MAÇ & TUR AKIŞI
+  // =========================================================================
+  function hostStartMatch() {
+    if (!state.isHost) return;
+    state.currentRound = 1;
+    state.usedLetters = [];
+    Object.values(state.players).forEach(p => p.score = 0);
+    launchNewRoundAsHost();
+  }
+
+  function launchNewRoundAsHost() {
+    const available = LETTERS.filter(l => !state.usedLetters.includes(l));
+    const chosen = available[Math.floor(Math.random() * available.length)] || "A";
+    state.usedLetters.push(chosen);
+
+    const payload = {
+      round: state.currentRound,
+      totalRounds: state.settings.rounds,
+      duration: state.settings.duration,
+      letter: chosen,
+      players: state.players
+    };
+
+    startRoundClient(payload);
+    sendBroadcast("round_start", payload);
+  }
+
+  function startRoundClient(payload) {
+    clearInterval(state.timerInterval);
+    state.currentRound = payload.round;
+    state.settings.rounds = payload.totalRounds;
+    state.settings.duration = payload.duration;
+    state.currentLetter = payload.letter;
+    state.players = payload.players;
+    state.timer = payload.duration;
+    state.panicTriggered = false;
+    state.doubledCat = null;
+    state.usedHint = false;
+    state.usedTime = false;
+    state.roundSubmissions = {};
+    state.votes = {};
+
+    document.getElementById("panicBanner").classList.remove("active");
+    document.getElementById("finishEarlyBtn").disabled = false;
+    document.getElementById("btnHint").disabled = false;
+    document.getElementById("btnTime").disabled = false;
+    document.getElementById("hudRound").textContent = `${state.currentRound} / ${state.settings.rounds}`;
+    document.getElementById("hudScore").textContent = state.players[myId]?.score || 0;
+    document.getElementById("hudTimer").textContent = state.timer;
+    document.getElementById("hudTimer").classList.remove("urgent");
+
+    renderCategoryInputs();
+    switchView("view-game");
+
+    // Harf çarkı animasyonu
+    const letterEl = document.getElementById("hudLetter");
+    let spins = 0;
+    const spinInterval = setInterval(() => {
+      letterEl.textContent = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+      playTone(300 + spins * 25, "square", 0.04, 0.04);
+      spins++;
+      if (spins > 14) {
+        clearInterval(spinInterval);
+        letterEl.textContent = state.currentLetter;
+        playTone(760, "triangle", 0.18, 0.1);
+        startCountdown();
+      }
+    }, 65);
+  }
+
+  function renderCategoryInputs() {
+    const grid = document.getElementById("categoriesGrid");
+    grid.innerHTML = CATEGORIES.map((cat, idx) => `
+      <div class="cat-card" id="card-${idx}">
+        <div class="cat-top">
+          <span class="cat-name">${cat}</span>
+          <button type="button" class="mult-btn" id="mult-${idx}" onclick="toggleMultiplier(${idx})">2X PUAN</button>
+        </div>
+        <input
+          type="text"
+          class="cat-input"
+          id="input-${idx}"
+          data-cat="${cat}"
+          placeholder="${state.currentLetter} ile başlayan ${cat.toLowerCase()}..."
+          oninput="validateLivePrefix(this)"
+          autocomplete="off"
+        />
+      </div>
+    `).join("");
+  }
+
+  function validateLivePrefix(inputEl) {
+    const val = inputEl.value.trim();
+    if (!val) {
+      inputEl.classList.remove("invalid-prefix");
+      return;
+    }
+    const first = val.toLocaleUpperCase("tr-TR")[0];
+    if (first !== state.currentLetter) {
+      inputEl.classList.add("invalid-prefix");
+    } else {
+      inputEl.classList.remove("invalid-prefix");
+    }
+  }
+
+  function toggleMultiplier(idx) {
+    const cat = CATEGORIES[idx];
+    state.doubledCat = state.doubledCat === cat ? null : cat;
+    CATEGORIES.forEach((c, i) => {
+      const card = document.getElementById(`card-${i}`);
+      const btn = document.getElementById(`mult-${i}`);
+      const active = state.doubledCat === c;
+      card.classList.toggle("doubled", active);
+      btn.classList.toggle("active", active);
+    });
+    playTone(540, "sine", 0.06);
+  }
+
+  function useHint() {
+    if (state.usedHint) return;
+    const bank = WORD_BANK[state.currentLetter] || {};
+    for (let i = 0; i < CATEGORIES.length; i++) {
+      const inp = document.getElementById(`input-${i}`);
+      if (!inp.value.trim()) {
+        const cat = CATEGORIES[i];
+        const list = bank[cat];
+        if (list && list.length > 0) {
+          inp.value = list[Math.floor(Math.random() * list.length)];
+          validateLivePrefix(inp);
+          state.usedHint = true;
+          document.getElementById("btnHint").disabled = true;
+          playTone(680, "triangle", 0.12);
+          showToast(`${cat} için ipucu yerleştirildi!`);
+          return;
+        }
+      }
+    }
+    showToast("İpucu için boş kategori bulunamadı.");
+  }
+
+  function useExtraTime() {
+    if (state.usedTime) return;
+    state.timer += 10;
+    state.usedTime = true;
+    document.getElementById("btnTime").disabled = true;
+    document.getElementById("hudTimer").textContent = state.timer;
+    playTone(620, "triangle", 0.12);
+    showToast("+10 saniye eklendi!");
+  }
+
+  function startCountdown() {
+    clearInterval(state.timerInterval);
+    state.timerInterval = setInterval(() => {
+      state.timer--;
+      const timerEl = document.getElementById("hudTimer");
+      timerEl.textContent = Math.max(0, state.timer);
+
+      if (state.timer <= 10 && state.timer > 0) {
+        timerEl.classList.add("urgent");
+        playTone(440, "sawtooth", 0.05, 0.05);
+      }
+
+      if (state.timer <= 0) {
+        clearInterval(state.timerInterval);
+        submitMyRoundAnswers();
+      }
+    }, 1000);
+  }
+
+  function triggerElimBitti() {
+    if (state.panicTriggered) return;
+    handleElimBittiEvent(state.playerName);
+    sendBroadcast("elim_bitti", { byName: state.playerName });
+  }
+
+  function handleElimBittiEvent(byName) {
+    if (state.panicTriggered) return;
+    state.panicTriggered = true;
+    document.getElementById("finishEarlyBtn").disabled = true;
+    const banner = document.getElementById("panicBanner");
+    banner.textContent = `⚡ ${byName.toUpperCase()} "ELİM BİTTİ" DEDİ! SON 10 SANİYE!`;
+    banner.classList.add("active");
+    if (state.timer > 10) {
+      state.timer = 10;
+      document.getElementById("hudTimer").textContent = 10;
+    }
+    playTone(880, "square", 0.2, 0.1);
+  }
+
+  function submitMyRoundAnswers() {
+    const answers = {};
+    CATEGORIES.forEach((cat, idx) => {
+      answers[cat] = document.getElementById(`input-${idx}`).value.trim();
+    });
+
+    state.roundSubmissions[myId] = {
+      answers,
+      doubledCat: state.doubledCat
+    };
+
+    // Kurucuysa ve AI Bot aktifse botun cevaplarını üret
+    if (state.isHost && state.settings.bot !== "none" && state.players["ai_bot"]) {
+      state.roundSubmissions["ai_bot"] = generateBotSubmission();
+    }
+
+    sendBroadcast("submit_answers", {
+      playerId: myId,
+      answers,
+      doubledCat: state.doubledCat
+    });
+
+    // Diğer oyunculardan cevap gelmesi için kısa bekleme ve hakem ekranına geçiş
+    setTimeout(() => {
+      openReviewScreen();
+    }, isSupabaseReady ? 900 : 150);
+  }
+
+  function generateBotSubmission() {
+    const bank = WORD_BANK[state.currentLetter] || {};
+    const answers = {};
+    const accuracy = state.settings.bot === "efsane" ? 0.95 : 0.72;
+
+    CATEGORIES.forEach(cat => {
+      if (Math.random() < accuracy && bank[cat] && bank[cat].length > 0) {
+        answers[cat] = bank[cat][Math.floor(Math.random() * bank[cat].length)];
+      } else {
+        answers[cat] = "";
+      }
+    });
+
+    return { answers, doubledCat: CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)] };
+  }
+
+  function checkAllSubmissionsArrived() {
+    const totalHumans = Object.values(state.players).filter(p => !p.isBot).length;
+    const submittedCount = Object.keys(state.roundSubmissions).length;
+    if (submittedCount >= totalHumans && document.getElementById("view-game").classList.contains("active")) {
+      openReviewScreen();
+    }
+  }
+
+  // =========================================================================
+  // 7. HAKEMLİK MATRİSİ & PUANLAMA
+  // =========================================================================
+  function openReviewScreen() {
+    clearInterval(state.timerInterval);
+    document.getElementById("reviewLetter").textContent = state.currentLetter;
+    document.getElementById("reviewRound").textContent = `${state.currentRound} / ${state.settings.rounds}`;
+
+    const nextBtn = document.getElementById("nextRoundBtn");
+    const waitText = document.getElementById("reviewWaitText");
+    if (state.isHost) {
+      nextBtn.style.display = "inline-block";
+      nextBtn.textContent = state.currentRound >= state.settings.rounds ? "FİNAL SONUÇLARINI GÖSTER →" : "SONRAKİ TURA GEÇ →";
+      waitText.textContent = "Şüpheli kelimeleri oylayıp devam edebilirsin";
+    } else {
+      nextBtn.style.display = "none";
+      waitText.textContent = "Kurucunun sonraki tura geçmesi bekleniyor...";
+    }
+
+    // Otomatik ilk doğrulama
+    Object.keys(state.players).forEach(pid => {
+      const sub = state.roundSubmissions[pid]?.answers || {};
+      CATEGORIES.forEach(cat => {
+        const key = `${pid}_${cat}`;
+        if (state.votes[key] === undefined) {
+          const word = (sub[cat] || "").trim();
+          const validStart = word.length >= 2 && word.toLocaleUpperCase("tr-TR")[0] === state.currentLetter;
+          state.votes[key] = validStart;
+        }
+      });
+    });
+
+    renderReviewTable();
+    switchView("view-review");
+  }
+
+  function calculateRoundPoints() {
+    const playerIds = Object.keys(state.players);
+    const roundScores = {};
+    playerIds.forEach(pid => roundScores[pid] = 0);
+
+    const cellDetails = {};
+
+    CATEGORIES.forEach(cat => {
+      const validWords = {};
+      playerIds.forEach(pid => {
+        const key = `${pid}_${cat}`;
+        const raw = (state.roundSubmissions[pid]?.answers?.[cat] || "").trim();
+        const norm = raw.toLocaleLowerCase("tr-TR");
+        if (state.votes[key] && norm.length >= 2) {
+          validWords[pid] = norm;
+        }
+      });
+
+      const counts = {};
+      Object.values(validWords).forEach(w => counts[w] = (counts[w] || 0) + 1);
+      const totalValidPlayers = Object.keys(validWords).length;
+
+      playerIds.forEach(pid => {
+        const key = `${pid}_${cat}`;
+        const w = validWords[pid];
+        let pts = 0;
+        if (w) {
+          if (totalValidPlayers === 1) pts = 20;
+          else if (counts[w] === 1) pts = 15;
+          else pts = 5;
+
+          if (state.roundSubmissions[pid]?.doubledCat === cat) {
+            pts *= 2;
+          }
+        }
+        cellDetails[key] = pts;
+        roundScores[pid] += pts;
+      });
+    });
+
+    return { roundScores, cellDetails };
+  }
+
+  function renderReviewTable() {
+    const playerIds = Object.keys(state.players);
+    const { roundScores, cellDetails } = calculateRoundPoints();
+
+    const head = document.getElementById("reviewTableHead");
+    head.innerHTML = `<th>KATEGORİ</th>` + playerIds.map(pid =>
+      `<th>${escapeHtml(state.players[pid].name)} <span class="badge">+${roundScores[pid]}P</span></th>`
+    ).join("");
+
+    const body = document.getElementById("reviewTableBody");
+    body.innerHTML = CATEGORIES.map(cat => {
+      const cells = playerIds.map(pid => {
+        const key = `${pid}_${cat}`;
+        const word = (state.roundSubmissions[pid]?.answers?.[cat] || "").trim();
+        const isValid = !!state.votes[key];
+        const pts = cellDetails[key] || 0;
+        const isDoubled = state.roundSubmissions[pid]?.doubledCat === cat;
+
+        if (!word) {
+          return `<td><span style="color:var(--text-muted); font-size:12px;">— BOŞ —</span></td>`;
+        }
+
+        return `
+          <td>
+            <div class="ans-cell">
+              <div>
+                <span class="ans-word ${isValid ? '' : 'rejected'}">${escapeHtml(word)}</span>
+                ${isDoubled ? '<span class="badge host">2X</span>' : ''}
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="pts-tag">${pts}P</span>
+                <button class="vote-btn ${isValid ? 'ok' : 'no'}" onclick="toggleWordVote('${key}')">
+                  ${isValid ? '✔' : '✖'}
+                </button>
+              </div>
+            </div>
+          </td>
+        `;
+      }).join("");
+
+      return `<tr><td class="mono" style="font-weight:800;">${cat}</td>${cells}</tr>`;
+    }).join("");
+  }
+
+  function toggleWordVote(key) {
+    state.votes[key] = !state.votes[key];
+    renderReviewTable();
+    sendBroadcast("vote_toggle", { key, valid: state.votes[key] });
+    playTone(480, "sine", 0.05);
+  }
+
+  function hostNextRound() {
+    if (!state.isHost) return;
+    const { roundScores } = calculateRoundPoints();
+    Object.keys(roundScores).forEach(pid => {
+      if (state.players[pid]) {
+        state.players[pid].score = (state.players[pid].score || 0) + roundScores[pid];
+      }
+    });
+
+    if (state.currentRound >= state.settings.rounds) {
+      sendBroadcast("match_end", { players: state.players });
+      showFinalPodium();
+    } else {
+      state.currentRound++;
+      launchNewRoundAsHost();
+    }
+  }
+
+  function showFinalPodium() {
+    const sorted = Object.values(state.players).sort((a, b) => (b.score || 0) - (a.score || 0));
+    const podium = document.getElementById("finalPodium");
+
+    podium.innerHTML = sorted.map((p, idx) => `
+      <div class="podium-card ${idx === 0 ? 'first' : ''}">
+        <div class="rank-num">#${idx + 1} SIRA</div>
+        <div class="podium-name">${escapeHtml(p.name)}</div>
+        <div class="podium-score">${p.score || 0} PUAN</div>
+      </div>
+    `).join("");
+
+    playTone(660, "triangle", 0.25, 0.12);
+    switchView("view-final");
+  }
+
+  function returnToLobby() {
+    if (state.isHost) {
+      sendBroadcast("back_to_lobby", {});
+    }
+    switchView("view-lobby");
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+</script>
+</body>
+</html>
