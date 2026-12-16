@@ -3,12 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>İSİM // ŞEHİR — GİZLİBİLGİ Online</title>
+  <title>GİZLİBİLGİ Games</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <style>
     :root {
       --bg: #F4F4F0;
@@ -20,17 +18,8 @@
       --accent: #FF3B00;
       --accent-fg: #FFFFFF;
       --aram: #7C3AED;
-      --aram-glow: rgba(124, 58, 237, 0.22);
-      --timer-bg: #18181B;
-      --timer-fg: #FAFAFA;
-      --success: #008A3E;
-      --warning: #D97706;
-      --danger: #DC2626;
-      --gold: #EAB308;
-      --silver: #94A3B8;
-      --bronze: #C2410C;
       --grid-line: rgba(17, 17, 17, 0.06);
-      --shadow: 4px 4px 0px #111111;
+      --shadow: 5px 5px 0px #111111;
       --shadow-sm: 2px 2px 0px #111111;
     }
 
@@ -44,23 +33,9 @@
       --accent: #FF4D1A;
       --accent-fg: #0D0D0D;
       --aram: #9333EA;
-      --aram-glow: rgba(147, 51, 234, 0.32);
-      --timer-bg: #1E1E22;
-      --timer-fg: #F4F4F5;
-      --success: #10B981;
-      --warning: #F59E0B;
-      --danger: #EF4444;
-      --gold: #FACC15;
-      --silver: #CBD5E1;
-      --bronze: #FB923C;
       --grid-line: rgba(255, 255, 255, 0.05);
-      --shadow: 4px 4px 0px #F2F2EE;
+      --shadow: 5px 5px 0px #F2F2EE;
       --shadow-sm: 2px 2px 0px #F2F2EE;
-    }
-
-    body.aram-active {
-      --accent: var(--aram);
-      --accent-fg: #FFFFFF;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -78,38 +53,29 @@
         linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
         linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
       background-size: 32px 32px;
+      padding: 24px 16px;
       transition: background-color 0.2s ease, color 0.2s ease;
-      line-height: 1.4;
-      padding: 20px 16px;
     }
 
     .mono { font-family: 'JetBrains Mono', monospace; }
 
     .container {
       width: 100%;
-      max-width: 1060px;
+      max-width: 980px;
       margin: auto;
     }
 
-    /* TOP HEADER */
     header {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
       padding: 14px 18px;
       background: var(--surface);
       border: 2px solid var(--border);
-      box-shadow: var(--shadow);
-      margin-bottom: 24px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 36px;
     }
 
     .brand-badge {
@@ -118,2098 +84,235 @@
       font-family: 'JetBrains Mono', monospace;
       font-weight: 800;
       font-size: 12px;
-      padding: 5px 9px;
-      border: 1.5px solid var(--border);
-      letter-spacing: 0.08em;
-    }
-
-    .brand h1 {
-      font-size: 19px;
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      text-transform: uppercase;
-    }
-
-    /* ARAM MODE SWITCH BOX */
-    .aram-mode-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 6px 12px;
-      border: 2px solid var(--aram);
-      background: var(--surface-alt);
-      color: var(--aram);
-      cursor: pointer;
-      box-shadow: 2px 2px 0px var(--aram);
-      transition: all 0.15s ease;
-      user-select: none;
-    }
-
-    .aram-mode-box:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 3px 3px 0px var(--aram);
-    }
-
-    .aram-mode-box.active {
-      background: var(--aram);
-      color: #FFFFFF;
-      box-shadow: 0 0 14px var(--aram-glow), 2px 2px 0px var(--border);
-    }
-
-    .aram-pill-state {
-      font-size: 10px;
-      padding: 1px 5px;
-      border: 1px solid currentColor;
-    }
-
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-alt);
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--warning);
-    }
-    .dot.online { background: var(--success); box-shadow: 0 0 6px var(--success); }
-
-    /* BUTTONS & INPUTS */
-    button {
-      font-family: 'Inter', sans-serif;
-      font-weight: 700;
-      font-size: 12.5px;
-      cursor: pointer;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 9px 14px;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    button:hover:not(:disabled) {
-      transform: translate(-1px, -1px);
-      box-shadow: 3px 3px 0px var(--border);
-    }
-
-    button:active:not(:disabled) {
-      transform: translate(2px, 2px);
-      box-shadow: 0px 0px 0px var(--border);
-    }
-
-    button:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    button.primary { background: var(--accent); color: var(--accent-fg); }
-    button.success { background: var(--success); color: #FFFFFF; }
-    button.danger { background: var(--danger); color: #FFFFFF; }
-
-    input, select {
-      font-family: 'Inter', sans-serif;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text);
-      background: var(--bg);
-      border: 2px solid var(--border);
-      padding: 10px 12px;
-      outline: none;
-      width: 100%;
-    }
-
-    input:focus, select:focus {
-      background: var(--surface);
-      box-shadow: inset 0 0 0 1.5px var(--accent);
-    }
-
-    /* VIEWS */
-    .view { display: none; }
-    .view.active { display: block; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 20px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      box-shadow: var(--shadow);
-      padding: 22px;
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 18px;
-    }
-
-    .card-title {
-      font-size: 15px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-    }
-
-    .step-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 7px;
-      background: var(--text);
-      color: var(--bg);
-    }
-
-    .field { margin-bottom: 14px; }
-    .field label {
-      display: block;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-      color: var(--text-muted);
-    }
-
-    .code-input {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 20px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      text-align: center;
-    }
-
-    /* LOBBY */
-    .room-banner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      box-shadow: var(--shadow);
-      padding: 18px 22px;
-      margin-bottom: 20px;
-    }
-
-    .room-code-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .room-code-display {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      background: var(--surface-alt);
-      padding: 4px 14px;
-      border: 2px solid var(--border);
-    }
-
-    .player-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .player-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 14px;
-      border: 2px solid var(--border);
-      background: var(--bg);
-    }
-
-    .player-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-    }
-
-    .badge.host { background: var(--accent); color: var(--accent-fg); }
-    .badge.aram { background: var(--aram); color: #FFF; border-color: var(--aram); }
-    .badge.ready { background: var(--success); color: #FFF; }
-    .badge.bot { background: var(--text); color: var(--bg); }
-
-    /* GAMEPLAY & DARK-MODE FIXED TIMER */
-    .timer-bar-wrap {
-      width: 100%;
-      height: 11px;
-      background: var(--surface-alt);
-      border: 2px solid var(--border);
-      margin-bottom: 14px;
-      overflow: hidden;
-    }
-
-    .timer-bar-fill {
-      height: 100%;
-      width: 100%;
-      background: var(--success);
-      transition: width 0.9s linear, background-color 0.3s ease;
-    }
-
-    .timer-bar-fill.warn { background: var(--warning); }
-    .timer-bar-fill.danger { background: var(--danger); }
-
-    .hud {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 720px) {
-      .hud { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .hud-box {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      box-shadow: var(--shadow-sm);
-      padding: 12px 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-    }
-
-    /* Koyu ve açık temada şık, göz yormayan özel sayaç kutusu */
-    .hud-box.timer-box {
-      background: var(--timer-bg);
-      color: var(--timer-fg);
-      border-color: var(--accent);
-      box-shadow: 3px 3px 0px var(--accent);
-    }
-
-    .hud-box.timer-box .hud-label {
-      color: var(--accent);
-      letter-spacing: 0.08em;
-    }
-
-    .hud-box.timer-box .hud-value {
-      color: var(--timer-fg);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .hud-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
-    .hud-value {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 28px;
-      font-weight: 800;
-      line-height: 1.15;
-      margin-top: 3px;
-    }
-
-    .hud-value.letter { color: var(--accent); font-size: 36px; }
-    .hud-box.timer-box .hud-value.urgent { color: var(--danger); animation: pulse 0.6s infinite alternate; }
-
-    @keyframes pulse {
-      from { transform: scale(1); }
-      to { transform: scale(1.08); }
-    }
-
-    /* LIVE PROGRESS TRACKER */
-    .live-progress-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 10px 14px;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      margin-bottom: 14px;
-      align-items: center;
-    }
-
-    .prog-player {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
       padding: 5px 10px;
       border: 1.5px solid var(--border);
-      background: var(--bg);
-      font-size: 12px;
-      font-weight: 700;
+      letter-spacing: 0.08em;
     }
 
-    .prog-dots { display: inline-flex; gap: 4px; }
-
-    .p-dot {
-      width: 9px;
-      height: 9px;
-      border: 1.5px solid var(--border);
-      background: transparent;
-      transition: background 0.15s ease;
+    button, .play-link {
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 16px;
+      box-shadow: var(--shadow-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
 
-    .p-dot.filled { background: var(--success); }
-    .p-dot.done-all { background: var(--accent); }
+    button:hover, .play-link:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0px var(--border);
+    }
 
-    .live-feed {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .hero h1 {
+      font-size: clamp(38px, 7vw, 68px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      line-height: 1;
       margin-bottom: 12px;
     }
 
-    .feed-chip {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 6px 12px;
-      background: var(--surface);
-      border: 2px solid var(--accent);
+    .hero h1 span {
       color: var(--accent);
-      box-shadow: var(--shadow-sm);
     }
 
-    .powerups-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 18px;
-      padding: 10px 14px;
-      background: var(--surface);
-      border: 2px solid var(--border);
-    }
-
-    .categories-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .cat-card {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      box-shadow: var(--shadow-sm);
-      padding: 14px;
-    }
-
-    .cat-card.bonus-cat {
-      border-style: dashed;
-      background: var(--surface-alt);
-    }
-
-    .cat-card.doubled {
-      border: 2px solid var(--accent);
-      box-shadow: 3px 3px 0px var(--accent);
-    }
-
-    .cat-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .cat-name {
-      font-weight: 900;
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .mult-btn {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      padding: 3px 8px;
-    }
-
-    .mult-btn.active {
-      background: var(--accent);
-      color: var(--accent-fg);
-    }
-
-    .cat-input {
-      font-size: 16.5px;
-      font-weight: 700;
-      padding: 11px 12px;
-      background: var(--surface);
-    }
-
-    .cat-input.invalid-prefix {
-      border-color: var(--danger);
-      background: rgba(220, 38, 38, 0.08);
-    }
-
-    /* REVIEW TABLE */
-    .table-wrap {
-      overflow-x: auto;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 680px;
-    }
-
-    th, td {
-      border: 1.5px solid var(--border);
-      padding: 10px 12px;
-      text-align: left;
-      vertical-align: middle;
-    }
-
-    th {
-      background: var(--surface-alt);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      text-transform: uppercase;
-    }
-
-    .ans-cell {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .ans-word { font-weight: 700; font-size: 14px; }
-    .ans-word.rejected { text-decoration: line-through; color: var(--danger); opacity: 0.65; }
-
-    .vote-meta {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+    .hero p {
+      font-size: 15px;
       color: var(--text-muted);
-      display: block;
-      margin-top: 2px;
+      font-weight: 500;
     }
 
-    .vote-btn {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      padding: 4px 8px;
-      box-shadow: none;
-    }
-    .vote-btn.my-ok { background: var(--success); color: #FFF; }
-    .vote-btn.my-no { background: var(--danger); color: #FFF; }
-
-    .pts-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 5px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
     }
 
-    /* PODIUM */
-    .podium-stage {
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 14px;
-      margin: 28px 0 24px;
-      flex-wrap: wrap;
-    }
-
-    .podium-pillar {
-      flex: 1;
-      min-width: 190px;
-      max-width: 260px;
-      border: 2px solid var(--border);
+    .game-card {
       background: var(--surface);
+      border: 2px solid var(--border);
       box-shadow: var(--shadow);
-      padding: 18px 14px;
-      text-align: center;
+      padding: 28px 24px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 20px;
+      transition: transform 0.12s ease;
     }
 
-    .podium-pillar.rank-1 {
-      min-height: 210px;
-      border-width: 3px;
-      border-color: var(--accent);
-      box-shadow: 6px 6px 0px var(--accent);
-      order: 2;
+    .game-card:hover {
+      transform: translate(-2px, -2px);
     }
 
-    .podium-pillar.rank-2 { min-height: 170px; order: 1; }
-    .podium-pillar.rank-3 { min-height: 145px; order: 3; }
-
-    @media (max-width: 680px) {
-      .podium-pillar.rank-1 { order: 1; }
-      .podium-pillar.rank-2 { order: 2; }
-      .podium-pillar.rank-3 { order: 3; }
-    }
-
-    .medal-tag {
-      display: inline-block;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 3px 10px;
-      border: 1.5px solid var(--border);
-      margin-bottom: 10px;
-    }
-
-    .rank-1 .medal-tag { background: var(--gold); color: #111; }
-    .rank-2 .medal-tag { background: var(--silver); color: #111; }
-    .rank-3 .medal-tag { background: var(--bronze); color: #FFF; }
-
-    .podium-name { font-size: 20px; font-weight: 900; word-break: break-word; }
-    .podium-score {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 30px;
-      font-weight: 800;
-      margin-top: 8px;
-      color: var(--accent);
-    }
-
-    .leaderboard-rest {
-      max-width: 620px;
-      margin: 0 auto 22px;
-      border: 2px solid var(--border);
-      background: var(--bg);
-    }
-
-    .lb-row {
+    .card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 16px;
-      border-bottom: 1.5px solid var(--border);
-      font-weight: 700;
     }
-    .lb-row:last-child { border-bottom: none; }
 
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--text);
-      color: var(--bg);
-      border: 2px solid var(--accent);
-      padding: 12px 16px;
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .tag.aram {
+      background: var(--aram);
+      color: #FFFFFF;
+      border-color: var(--aram);
+    }
+
+    .tag.price {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--border);
+    }
+
+    .game-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .game-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .meta-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .meta-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+    }
+
+    .play-link.primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      width: 100%;
+      padding: 14px;
+      font-size: 14px;
+    }
+
+    .play-link.secondary {
+      background: var(--aram);
+      color: #FFFFFF;
+      width: 100%;
+      padding: 14px;
+      font-size: 14px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
-      font-weight: 700;
-      z-index: 9999;
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: all 0.2s ease;
+      color: var(--text-muted);
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
-
-<div class="container">
-  <header>
-    <div class="brand">
-      <span class="brand-badge">GİZLİBİLGİ</span>
-      <h1>İSİM ŞEHİR ONLINE</h1>
-      <!-- ARAM MODU KUTUSU -->
-      <div class="aram-mode-box" id="aramToggleBox" onclick="toggleAramMode()" title="ARAM Modunu Aç / Kapat">
-        <span>⚡ ARAM</span>
-        <span class="aram-pill-state" id="aramPillState">KAPALI</span>
-      </div>
-    </div>
-    <div class="header-controls">
-      <div class="status-pill">
-        <span class="dot" id="connDot"></span>
-        <span id="connText">BAĞLANTI KONTROL EDİLİYOR</span>
-      </div>
-      <button id="soundToggle" onclick="toggleSound()">SES: AÇIK</button>
+  <div class="container">
+    <header>
+      <span class="brand-badge">GİZLİBİLGİ GAMES</span>
       <button id="themeToggle" onclick="toggleTheme()">TEMA: KOYU</button>
-    </div>
-  </header>
+    </header>
 
-  <!-- 1. GİRİŞ / ODA EKRANI -->
-  <section id="view-home" class="view active">
-    <div class="card" style="margin-bottom: 20px;">
-      <div class="field" style="margin-bottom: 0;">
-        <label for="playerNameInput">OYUNCU TAKMA ADIN</label>
-        <input type="text" id="playerNameInput" maxlength="18" placeholder="Örn: Toedlex" />
-      </div>
+    <div class="hero">
+      <h1>GİZLİBİLGİ <span>Games</span></h1>
+      <p>Oda kodunu kur, davet linkini paylaş, arkadaşlarınla anlık yarış.</p>
     </div>
 
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">YENİ ODA KUR</span>
-          <span class="step-tag">KURUCU</span>
-        </div>
-        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 18px;">
-          #124G formatında oda kodu ve paylaşılabilir davet linki oluştur. Üstteki <strong>⚡ ARAM</strong> kutusundan kaotik rastgele modu açabilirsin.
-        </p>
-        <button class="primary" style="width: 100%; padding: 13px;" onclick="createRoom()">
-          + YENİ ODA OLUŞTUR
-        </button>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">ODAYA KATIL</span>
-          <span class="step-tag">DAVETLİ</span>
-        </div>
-        <div class="field">
-          <label for="joinCodeInput">ODA KODU (#124G GİBİ)</label>
-          <input type="text" id="joinCodeInput" class="code-input" maxlength="6" placeholder="#124G" />
-        </div>
-        <button style="width: 100%; padding: 13px;" onclick="joinRoom()">
-          ODAYA BAĞLAN →
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. BEKLEME LOBİSİ -->
-  <section id="view-lobby" class="view">
-    <div class="room-banner">
-      <div class="room-code-box">
+    <div class="games-grid">
+      <!-- 1. OYUN: İSİM ŞEHİR -->
+      <article class="game-card">
         <div>
-          <div class="hud-label">AKTİF ODA KODU</div>
-          <div class="room-code-display" id="lobbyRoomCode">#000X</div>
-        </div>
-        <span class="badge aram" id="lobbyAramBadge" style="display:none; font-size:12px; padding:5px 9px;">⚡ ARAM MODU AKTİF</span>
-        <button onclick="copyRoomLink()">DAVET LİNKİNİ KOPYALA</button>
-      </div>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-        <button id="readyBtn" onclick="toggleReady()">HAZIRIM</button>
-        <button id="startMatchBtn" class="primary" style="display:none;" onclick="hostStartMatch()" disabled>MAÇI BAŞLAT →</button>
-        <button class="danger" onclick="leaveRoom()">ODADAN ÇIK</button>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">LOBİDEKİ OYUNCULAR (<span id="playerCount">1</span>)</span>
-          <span class="step-tag" id="readySummaryTag">BEKLENİYOR</span>
-        </div>
-        <div class="player-list" id="lobbyPlayerList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">ODA AYARLARI</span>
-          <span class="step-tag" id="settingsRoleTag">KURUCU KONTROLÜ</span>
-        </div>
-        <div class="field">
-          <label>OYUN MODU</label>
-          <select id="settingMode" onchange="hostSyncSettings()">
-            <option value="classic">KLASİK MOD (5 SABİT + 1 ÖZEL)</option>
-            <option value="aram">⚡ ARAM MODU (6 RANDOM KATEGORİ • 120SN • 3X PUAN)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>TUR SAYISI</label>
-          <select id="settingRounds" onchange="hostSyncSettings()">
-            <option value="3">3 TUR (HIZLI)</option>
-            <option value="5" selected>5 TUR (STANDART)</option>
-            <option value="7">7 TUR (MARATON)</option>
-            <option value="10">10 TUR (UZUN MARATON)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>TUR SÜRESİ</label>
-          <select id="settingDuration" onchange="hostSyncSettings()">
-            <option value="45">45 SANİYE</option>
-            <option value="60" selected>60 SANİYE</option>
-            <option value="90">90 SANİYE</option>
-            <option value="120">120 SANİYE (ARAM STANDART)</option>
-          </select>
-        </div>
-        <div class="field" style="margin-bottom: 0;">
-          <label>YAPAY ZEKA BOT RAKİP</label>
-          <select id="settingBot" onchange="hostSyncSettings()">
-            <option value="none">BOT YOK (SADECE OYUNCULAR)</option>
-            <option value="usta">AI BOT: USTA SEVİYE</option>
-            <option value="efsane">AI BOT: EFSANE SEVİYE</option>
-          </select>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. OYUN EKRANI -->
-  <section id="view-game" class="view">
-    <div class="timer-bar-wrap">
-      <div class="timer-bar-fill" id="timerBarFill"></div>
-    </div>
-
-    <div class="hud">
-      <div class="hud-box">
-        <span class="hud-label">AKTİF HARF</span>
-        <span class="hud-value letter" id="hudLetter">?</span>
-      </div>
-      <div class="hud-box timer-box">
-        <span class="hud-label">KALAN SÜRE</span>
-        <span class="hud-value" id="hudTimer">60</span>
-      </div>
-      <div class="hud-box">
-        <span class="hud-label">TUR</span>
-        <span class="hud-value" id="hudRound">1 / 5</span>
-      </div>
-      <div class="hud-box">
-        <span class="hud-label">TOPLAM PUANIN</span>
-        <span class="hud-value" id="hudScore">0</span>
-      </div>
-    </div>
-
-    <div class="live-progress-strip" id="liveProgressStrip"></div>
-    <div class="live-feed" id="liveFeed"></div>
-
-    <div class="powerups-bar">
-      <button id="btnHint" onclick="useHint()">💡 HARF İPUCU (MAÇTA 1 HAK)</button>
-      <span class="mono" id="doubleStatusText" style="font-size:12px; color:var(--text-muted);">
-        ⚡ 2X Puan Çarpanı: <strong>1 HAK KALDI</strong>
-      </span>
-    </div>
-
-    <div class="categories-grid" id="categoriesGrid"></div>
-
-    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
-      <span class="mono" style="font-size: 12px; color: var(--text-muted);">
-        Süreyi etkilemez; odadaki diğer oyunculara elinin bittiğini bildirir:
-      </span>
-      <button class="primary" id="finishEarlyBtn" style="padding: 13px 24px; font-size: 14px;" onclick="triggerElimBitti()">
-        ✔ ELİM BİTTİ BİLDİR
-      </button>
-    </div>
-  </section>
-
-  <!-- 4. TUR SONU HAKEMLİK MATRİSİ -->
-  <section id="view-review" class="view">
-    <div class="room-banner">
-      <div>
-        <div class="hud-label">ÇOĞUNLUK OYU HAKEMLİĞİ (&gt;%50 RED İLE KELİME İPTAL OLUR)</div>
-        <h2 style="font-size: 21px; font-weight: 900;">HARF: <span id="reviewLetter" style="color:var(--accent);">A</span> — TUR <span id="reviewRound">1</span></h2>
-      </div>
-      <div style="display: flex; gap: 10px; align-items: center;">
-        <span class="mono" style="font-size: 12px; color: var(--text-muted);" id="reviewWaitText">Kurucu sonraki tura geçebilir</span>
-        <button id="nextRoundBtn" class="primary" style="display:none;" onclick="hostNextRound()">SONRAKİ TURA GEÇ →</button>
-      </div>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr id="reviewTableHead"></tr>
-        </thead>
-        <tbody id="reviewTableBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- 5. MAÇ SONU LİDERLİK TABLOSU & PODYUM -->
-  <section id="view-final" class="view">
-    <div class="card" style="text-align: center;">
-      <span class="brand-badge">MAÇ SONU LİDERLİK TABLOSU</span>
-      <h2 style="font-size: 30px; font-weight: 900; margin-top: 10px;">ŞAMPİYONLUK PODYUMU</h2>
-      <p style="color: var(--text-muted); font-size: 14px;">Tüm turlar tamamlandı. İşte odanın genel sıralaması:</p>
-
-      <div class="podium-stage" id="finalPodium"></div>
-      <div class="leaderboard-rest" id="leaderboardRest" style="display:none;"></div>
-
-      <div style="margin-top: 20px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
-        <button class="primary" onclick="returnToLobby()">LOBİYE DÖN</button>
-        <button onclick="leaveRoom()">ANA MENÜ</button>
-      </div>
-    </div>
-  </section>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-   // =========================================================================
-  // 1. SUPABASE YAPILANDIRMASI (BURAYA KENDİ PROJE BİLGİLERİNİ YAPIŞTIR)
-  // =========================================================================
-  const SUPABASE_URL = "https://rljndwbujbuymyrbhmns.supabase.co";      // Örn: "https://rljndwbujbuymyrbhmns.supabase.co"
-  const SUPABASE_ANON_KEY = "sb_publishable_EYjZpqn6rFgHed8y6jZrGg_5V8Dvipn"; // Örn: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-
-  let supabaseClient = null;
-  let roomChannel = null;
-  let isSupabaseReady = false;
-
-  if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
-    try {
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      isSupabaseReady = true;
-    } catch (e) {
-      console.error("Supabase başlatılamadı:", e);
-    }
-  }
-
-  function updateConnectionUI() {
-    const dot = document.getElementById("connDot");
-    const text = document.getElementById("connText");
-    if (isSupabaseReady) {
-      dot.className = "dot online";
-      text.textContent = "SUPABASE REALTIME HAZIR";
-    } else {
-      dot.className = "dot";
-      text.textContent = "YEREL MOD (SUPABASE KEY BOŞ)";
-    }
-  }
-  updateConnectionUI();
-
-  // =========================================================================
-  // 2. KATEGORİ HAVUZLARI (KLASİK & ARAM TAM RANDOM HAVUZ)
-  // =========================================================================
-  const BASE_CATEGORIES = ["İSİM", "ŞEHİR", "HAYVAN", "BİTKİ", "EŞYA"];
-
-  const BONUS_CATEGORIES = [
-    "ÜLKE", "ÜNLÜ KİŞİ", "FUTBOLCU", "DİZİ / FİLM", "YEMEK", "TATLI",
-    "İÇECEK", "MESLEK", "ENSTRÜMAN", "SPOR DALI", "RENK", "MEYVE / SEBZE",
-    "TAŞIT", "MARKA", "ŞARKI / TÜRKÜ", "OYUN ADI", "ÇİZGİ FİLM / ANİME",
-    "TARİHİ KİŞİ", "UZAY / GEZEGEN", "VÜCUT ORGANI", "KIYAFET / AKSESUAR",
-    "TEKNOLOJİK ALET", "OKUL EŞYASI", "BAŞKENT"
-  ];
-
-  // ARAM Modunda 6 kutucuğun tamamı bu havuzdan benzersiz seçilir
-  const ALL_ARAM_CATEGORIES = [...BASE_CATEGORIES, ...BONUS_CATEGORIES];
-
-  let ACTIVE_CATEGORIES = [...BASE_CATEGORIES, "ÜLKE"];
-  const LETTERS = ["A", "B", "C", "Ç", "D", "E", "F", "G", "H", "I", "İ", "K", "L", "M", "N", "O", "Ö", "P", "R", "S", "Ş", "T", "U", "Ü", "V", "Y", "Z"];
-
-  const WORD_BANK = {
-    "A": { "İSİM": ["Ahmet", "Aslı", "Arda"], "ŞEHİR": ["Ankara", "Adana", "Antalya"], "HAYVAN": ["Aslan", "At", "Ayı"], "BİTKİ": ["Ayçiçeği", "Arpa", "Akasya"], "EŞYA": ["Ayna", "Anahtar", "Araba"], "ÜLKE": ["Almanya", "Arjantin"], "ÜNLÜ KİŞİ": ["Atatürk", "Ajda Pekkan"], "FUTBOLCU": ["Arda Güler", "Alex"], "DİZİ / FİLM": ["Aşk-ı Memnu", "Avatar"], "YEMEK": ["Adana Kebap", "Ayran Aşı"], "TATLI": ["Aşure", "Ayva Tatlısı"], "İÇECEK": ["Ayran", "Adaçayı"], "MESLEK": ["Avukat", "Aşçı", "Asker"], "ENSTRÜMAN": ["Akordeon", "Arp"], "SPOR DALI": ["Atletizm", "Atıcılık"], "RENK": ["Altın Sarısı", "Açık Mavi"], "MEYVE / SEBZE": ["Armut", "Ayva", "Avokado"], "TAŞIT": ["Araba", "Ambulans"], "MARKA": ["Adidas", "Apple", "Arçelik"], "ŞARKI / TÜRKÜ": ["Ankara'nın Bağları"], "OYUN ADI": ["Among Us", "Age of Empires"], "ÇİZGİ FİLM / ANİME": ["Attack on Titan", "Aladdin"], "TARİHİ KİŞİ": ["Attila", "Alparslan"], "UZAY / GEZEGEN": ["Ay", "Andromeda"], "VÜCUT ORGANI": ["Akciğer", "Apandisit"], "KIYAFET / AKSESUAR": ["Atkı", "Ayakkabı"], "TEKNOLOJİK ALET": ["Anakart", "Akıllı Saat"], "OKUL EŞYASI": ["Ataç", "Atlas"], "BAŞKENT": ["Ankara", "Atina", "Amsterdam"] },
-    "B": { "İSİM": ["Burak", "Berk", "Bahar"], "ŞEHİR": ["Bursa", "Bolu", "Balıkesir"], "HAYVAN": ["Balina", "Baykuş", "Boğa"], "BİTKİ": ["Biber", "Badem", "Buğday"], "EŞYA": ["Bardak", "Bıçak", "Bavul"], "ÜLKE": ["Brezilya", "Belçika"], "ÜNLÜ KİŞİ": ["Barış Manço", "Beyazıt Öztürk"], "FUTBOLCU": ["Burak Yılmaz", "Benzema"], "DİZİ / FİLM": ["Behzat Ç.", "Batman"], "YEMEK": ["Börek", "Bezelye"], "TATLI": ["Baklava", "Brownie"], "İÇECEK": ["Boza", "Buzlu Çay"], "MESLEK": ["Berber", "Bankacı"], "ENSTRÜMAN": ["Bateri", "Bağlama"], "SPOR DALI": ["Basketbol", "Boks", "Bilardo"], "RENK": ["Beyaz", "Bordo", "Bej"], "MEYVE / SEBZE": ["Brokoli", "Bamya", "Böğürtlen"], "TAŞIT": ["Bisiklet", "Bot"], "MARKA": ["Beko", "BMW", "Bosch"], "ŞARKI / TÜRKÜ": ["Burası Muş'tur"], "OYUN ADI": ["Brawl Stars", "Battlefield"], "ÇİZGİ FİLM / ANİME": ["Ben 10", "Bleach"], "TARİHİ KİŞİ": ["Barbaros Hayreddin"], "UZAY / GEZEGEN": ["Büyük Ayı"], "VÜCUT ORGANI": ["Böbrek", "Beyin", "Bağırsak"], "KIYAFET / AKSESUAR": ["Bere", "Bileklik", "Bluz"], "TEKNOLOJİK ALET": ["Bilgisayar", "Bluetooth Kulaklık"], "OKUL EŞYASI": ["Boya Kalemi"], "BAŞKENT": ["Berlin", "Bakü", "Brüksel"] },
-    "C": { "İSİM": ["Can", "Cem", "Ceren"], "ŞEHİR": ["Ceyhan", "Cizre"], "HAYVAN": ["Ceylan", "Civciv"], "BİTKİ": ["Ceviz"], "EŞYA": ["Cetvel", "Cüzdan"], "ÜLKE": ["Cezayir", "Cibuti"], "ÜNLÜ KİŞİ": ["Cem Yılmaz", "Can Yaman"], "FUTBOLCU": ["Cristiano Ronaldo", "Cenk Tosun"], "DİZİ / FİLM": ["Canım Ailem"], "YEMEK": ["Cacık", "Ciğer"], "TATLI": ["Cevizli Baklava"], "İÇECEK": ["Cola"], "MESLEK": ["Cerrah", "Camcı"], "ENSTRÜMAN": ["Cümbüş"], "SPOR DALI": ["Cirit"], "RENK": ["Camgöbeği"], "MEYVE / SEBZE": ["Ceviz"], "TAŞIT": ["Cip"], "MARKA": ["Casper", "Canon"], "ŞARKI / TÜRKÜ": ["Cevapsız Çınlama"], "OYUN ADI": ["Counter-Strike", "Cyberpunk"], "ÇİZGİ FİLM / ANİME": ["Caillou", "Cedric"], "TARİHİ KİŞİ": ["Cengiz Han"], "UZAY / GEZEGEN": ["Cüce Gezegen"], "VÜCUT ORGANI": ["Ciğer"], "KIYAFET / AKSESUAR": ["Ceket"], "TEKNOLOJİK ALET": ["Cep Telefonu"], "OKUL EŞYASI": ["Cetvel"], "BAŞKENT": ["Cezayir"] },
-    "Ç": { "İSİM": ["Çağrı", "Çetin", "Çiğdem"], "ŞEHİR": ["Çanakkale", "Çorum"], "HAYVAN": ["Çita", "Çakal"], "BİTKİ": ["Çilek", "Çam", "Çınar"], "EŞYA": ["Çanta", "Çatal", "Çekiç"], "ÜLKE": ["Çin", "Çekya"], "ÜNLÜ KİŞİ": ["Çağatay Ulusoy"], "FUTBOLCU": ["Çağlar Söyüncü"], "DİZİ / FİLM": ["Çukur", "Çalıkuşu"], "YEMEK": ["Çorba", "Çiğ Köfte"], "TATLI": ["Çikolatalı Sufle"], "İÇECEK": ["Çay"], "MESLEK": ["Çiftçi", "Çilingir"], "ENSTRÜMAN": ["Çello", "Çan"], "SPOR DALI": ["Çim Hokeyi"], "RENK": ["Çivit Mavisi"], "MEYVE / SEBZE": ["Çilek", "Çarkıfelek"], "TAŞIT": ["Çekici"], "MARKA": ["Çaykur"], "ŞARKI / TÜRKÜ": ["Çanakkale Türküsü"], "OYUN ADI": ["Çanak Okey"], "ÇİZGİ FİLM / ANİME": ["Çakmaktaşlar"], "TARİHİ KİŞİ": ["Çaka Bey"], "UZAY / GEZEGEN": ["Çoban Yıldızı"], "VÜCUT ORGANI": ["Çene"], "KIYAFET / AKSESUAR": ["Çorap", "Çizme"], "TEKNOLOJİK ALET": ["Çamaşır Makinesi"], "OKUL EŞYASI": ["Çanta"], "BAŞKENT": ["Çankaya"] },
-    "D": { "İSİM": ["Deniz", "Doruk", "Derya"], "ŞEHİR": ["Denizli", "Diyarbakır"], "HAYVAN": ["Deve", "Doğan"], "BİTKİ": ["Domates", "Dut", "Defne"], "EŞYA": ["Dolap", "Defter"], "ÜLKE": ["Danimarka"], "ÜNLÜ KİŞİ": ["Demet Akalın"], "FUTBOLCU": ["Drogba", "Dzeko"], "DİZİ / FİLM": ["Diriliş Ertuğrul", "Dune"], "YEMEK": ["Dolma", "Döner"], "TATLI": ["Dilber Dudağı", "Dondurma"], "İÇECEK": ["Demli Çay"], "MESLEK": ["Doktor", "Diş Hekimi"], "ENSTRÜMAN": ["Davul", "Darbuka"], "SPOR DALI": ["Dalış", "Dağcılık"], "RENK": ["Deniz Mavisi"], "MEYVE / SEBZE": ["Domates", "Dut"], "TAŞIT": ["Denizaltı", "Dolmuş"], "MARKA": ["Dyson", "Dell"], "ŞARKI / TÜRKÜ": ["Dönence"], "OYUN ADI": ["Dota 2", "Doom"], "ÇİZGİ FİLM / ANİME": ["Death Note", "Dragon Ball"], "TARİHİ KİŞİ": ["Dante"], "UZAY / GEZEGEN": ["Dünya"], "VÜCUT ORGANI": ["Dalak", "Damar", "Deri"], "KIYAFET / AKSESUAR": ["Deri Ceket"], "TEKNOLOJİK ALET": ["Drone"], "OKUL EŞYASI": ["Defter"], "BAŞKENT": ["Dublin", "Doha"] },
-    "E": { "İSİM": ["Emre", "Ece", "Elif"], "ŞEHİR": ["Eskişehir", "Erzurum", "Edirne"], "HAYVAN": ["Eşek", "Engerek"], "BİTKİ": ["Elma", "Erik", "Enginar"], "EŞYA": ["Elbise", "Eldiven"], "ÜLKE": ["Endonezya", "Estonya"], "ÜNLÜ KİŞİ": ["Edis", "Engin Altan"], "FUTBOLCU": ["Emre Belözoğlu", "Erling Haaland"], "DİZİ / FİLM": ["Ezel", "Esaretin Bedeli"], "YEMEK": ["Erişte", "Ezogelin"], "TATLI": ["Ekler", "Ekmek Kadayıfı"], "İÇECEK": ["Espresso", "Elma Suyu"], "MESLEK": ["Eczacı", "Emlakçı"], "ENSTRÜMAN": ["Elektro Gitar"], "SPOR DALI": ["Eskrim"], "RENK": ["Eflatun"], "MEYVE / SEBZE": ["Elma", "Erik", "Enginar"], "TAŞIT": ["Ekskavatör"], "MARKA": ["Eti", "HP"], "ŞARKI / TÜRKÜ": ["Ele Güne Karşı"], "OYUN ADI": ["EA Sports FC", "Elden Ring"], "ÇİZGİ FİLM / ANİME": ["Esrarengiz Kasaba"], "TARİHİ KİŞİ": ["Einstein", "Ertuğrul Gazi"], "UZAY / GEZEGEN": ["Evren"], "VÜCUT ORGANI": ["El", "Ense"], "KIYAFET / AKSESUAR": ["Eldiven", "Etek"], "TEKNOLOJİK ALET": ["Ekran Kartı"], "OKUL EŞYASI": ["El İşi Kağıdı"], "BAŞKENT": ["Erivan"] },
-    "F": { "İSİM": ["Furkan", "Fatih", "Funda"], "ŞEHİR": ["Fethiye", "Fatsa"], "HAYVAN": ["Fil", "Fare", "Fok"], "BİTKİ": ["Fındık", "Fıstık", "Fasulye"], "EŞYA": ["Fırça", "Fincan", "Fener"], "ÜLKE": ["Fransa", "Finlandiya"], "ÜNLÜ KİŞİ": ["Fazıl Say"], "FUTBOLCU": ["Ferdi Kadıoğlu", "Falcao"], "DİZİ / FİLM": ["Friends", "Fight Club"], "YEMEK": ["Fajita", "Fırın Makarna"], "TATLI": ["Fırın Sütlaç"], "İÇECEK": ["Filtre Kahve", "Fanta"], "MESLEK": ["Fırıncı", "Fotoğrafçı"], "ENSTRÜMAN": ["Flüt"], "SPOR DALI": ["Futbol", "Fitness"], "RENK": ["Fuşya", "Fildişi"], "MEYVE / SEBZE": ["Fasulye", "Frenk Üzümü"], "TAŞIT": ["Feribot", "Fayton"], "MARKA": ["Ford", "Ferrari", "Faber-Castell"], "ŞARKI / TÜRKÜ": ["Firuze"], "OYUN ADI": ["Fortnite", "FIFA", "Fall Guys"], "ÇİZGİ FİLM / ANİME": ["Fullmetal Alchemist"], "TARİHİ KİŞİ": ["Fatih Sultan Mehmet"], "UZAY / GEZEGEN": ["Fobos"], "VÜCUT ORGANI": ["Farenks"], "KIYAFET / AKSESUAR": ["Fular", "Forma"], "TEKNOLOJİK ALET": ["Fotoğraf Makinesi", "Flaş Bellek"], "OKUL EŞYASI": ["Fosforlu Kalem"], "BAŞKENT": ["Freetown"] },
-    "G": { "İSİM": ["Gökhan", "Gizem", "Gamze"], "ŞEHİR": ["Gaziantep", "Giresun"], "HAYVAN": ["Geyik", "Goril"], "BİTKİ": ["Gül", "Greyfurt"], "EŞYA": ["Gözlük", "Gitar"], "ÜLKE": ["Gürcistan", "Gana"], "ÜNLÜ KİŞİ": ["Gülşen"], "FUTBOLCU": ["Gheorghe Hagi", "Griezmann"], "DİZİ / FİLM": ["Game of Thrones", "Gibi"], "YEMEK": ["Gözleme", "Güveç"], "TATLI": ["Güllaç"], "İÇECEK": ["Gazoz"], "MESLEK": ["Gazeteci", "Garson"], "ENSTRÜMAN": ["Gitar", "Gayda"], "SPOR DALI": ["Golf", "Güreş"], "RENK": ["Gri", "Gümüş"], "MEYVE / SEBZE": ["Greyfurt"], "TAŞIT": ["Gemi", "Gondol"], "MARKA": ["Google", "Gucci"], "ŞARKI / TÜRKÜ": ["Gülpembe"], "OYUN ADI": ["GTA V", "God of War"], "ÇİZGİ FİLM / ANİME": ["Gumball", "Garfield"], "TARİHİ KİŞİ": ["Galileo"], "UZAY / GEZEGEN": ["Galaksi", "Güneş"], "VÜCUT ORGANI": ["Göz", "Göğüs"], "KIYAFET / AKSESUAR": ["Gömlek", "Gözlük"], "TEKNOLOJİK ALET": ["Gamepad"], "OKUL EŞYASI": ["Gönye"], "BAŞKENT": ["Guatemala"] },
-    "H": { "İSİM": ["Hakan", "Hande", "Hilal"], "ŞEHİR": ["Hatay", "Hakkari"], "HAYVAN": ["Horoz", "Hamsi"], "BİTKİ": ["Havuç", "Hurma"], "EŞYA": ["Halı", "Havlu"], "ÜLKE": ["Hollanda", "Hindistan"], "ÜNLÜ KİŞİ": ["Hadise", "Haluk Bilginer"], "FUTBOLCU": ["Hakan Çalhanoğlu", "Henry"], "DİZİ / FİLM": ["Harry Potter", "Hababam Sınıfı"], "YEMEK": ["Hünkar Beğendi", "Humus"], "TATLI": ["Helva", "Höşmerim"], "İÇECEK": ["Havuç Suyu"], "MESLEK": ["Hemşire", "Hakim"], "ENSTRÜMAN": ["Harp"], "SPOR DALI": ["Hentbol", "Halter"], "RENK": ["Haki"], "MEYVE / SEBZE": ["Havuç", "Hurma"], "TAŞIT": ["Helikopter"], "MARKA": ["Honda", "Hyundai", "Huawei"], "ŞARKI / TÜRKÜ": ["Hatırla Sevgili"], "OYUN ADI": ["Half-Life", "Hades"], "ÇİZGİ FİLM / ANİME": ["Hunter x Hunter", "Heidi"], "TARİHİ KİŞİ": ["Hannibal"], "UZAY / GEZEGEN": ["Halley Kuyruklu Yıldızı"], "VÜCUT ORGANI": ["Hücre"], "KIYAFET / AKSESUAR": ["Hırka"], "TEKNOLOJİK ALET": ["Hoparlör", "Harddisk"], "OKUL EŞYASI": ["Harita"], "BAŞKENT": ["Helsinki", "Havana"] },
-    "I": { "İSİM": ["Irmak", "Işıl"], "ŞEHİR": ["Isparta", "Iğdır"], "HAYVAN": ["Istakoz"], "BİTKİ": ["Ihlamur", "Ispanak"], "EŞYA": ["Izgara"], "ÜLKE": ["Irak"], "ÜNLÜ KİŞİ": ["Işın Karaca"], "FUTBOLCU": ["Icardi"], "DİZİ / FİLM": ["Ihlamurlar Altında"], "YEMEK": ["Ispanak Yemeği"], "TATLI": ["Islak Kek"], "İÇECEK": ["Ihlamur Çayı"], "MESLEK": ["Irgat"], "ENSTRÜMAN": ["Iklığ"], "SPOR DALI": ["Işık Hızı Koşusu"], "RENK": ["Ihlamur Yeşili"], "MEYVE / SEBZE": ["Ispanak"], "TAŞIT": ["Irgat Vinç"], "MARKA": ["Işıklar"], "ŞARKI / TÜRKÜ": ["Ilgaz Anadolu"], "OYUN ADI": ["Icy Tower"], "ÇİZGİ FİLM / ANİME": ["Inuyasha"], "TARİHİ KİŞİ": ["I. Murat"], "UZAY / GEZEGEN": ["Işık Yılı"], "VÜCUT ORGANI": ["Omurilik"], "KIYAFET / AKSESUAR": ["Islak Mendil"], "TEKNOLOJİK ALET": ["Isıtıcı"], "OKUL EŞYASI": ["Cetvel"], "BAŞKENT": ["İslamabad"] },
-    "İ": { "İSİM": ["İbrahim", "İrem", "İpek"], "ŞEHİR": ["İstanbul", "İzmir"], "HAYVAN": ["İnek", "İspinoz"], "BİTKİ": ["İncir", "İğde"], "EŞYA": ["İğne", "İskemle"], "ÜLKE": ["İtalya", "İspanya"], "ÜNLÜ KİŞİ": ["İbrahim Tatlıses"], "FUTBOLCU": ["İrfan Can Kahveci", "Iniesta"], "DİZİ / FİLM": ["İçerde", "Inception"], "YEMEK": ["İskender", "İçli Köfte"], "TATLI": ["İrmik Helvası"], "İÇECEK": ["İce Tea"], "MESLEK": ["İtfaiyeci", "İnşaat Mühendisi"], "ENSTRÜMAN": ["İnce Saz"], "SPOR DALI": ["İp Atlama"], "RENK": ["İndigo"], "MEYVE / SEBZE": ["İncir"], "TAŞIT": ["İtfaiye Aracı"], "MARKA": ["IKEA", "Intel"], "ŞARKI / TÜRKÜ": ["İzmir Marşı"], "OYUN ADI": ["Inside"], "ÇİZGİ FİLM / ANİME": ["İnanılmaz Aile"], "TARİHİ KİŞİ": ["İsmet İnönü", "İbn-i Sina"], "UZAY / GEZEGEN": ["İo"], "VÜCUT ORGANI": ["İnce Bağırsak"], "KIYAFET / AKSESUAR": ["İçlik"], "TEKNOLOJİK ALET": ["İşlemci"], "OKUL EŞYASI": ["İletki"], "BAŞKENT": ["İslamabad"] },
-    "K": { "İSİM": ["Kaan", "Kerem", "Kübra"], "ŞEHİR": ["Konya", "Kayseri", "Kars"], "HAYVAN": ["Kedi", "Köpek", "Kartal"], "BİTKİ": ["Kiraz", "Karpuz", "Kayısı"], "EŞYA": ["Kalem", "Kitap", "Koltuk"], "ÜLKE": ["Kanada", "Kore"], "ÜNLÜ KİŞİ": ["Kenan İmirzalıoğlu", "Kıvanç Tatlıtuğ"], "FUTBOLCU": ["Kerem Aktürkoğlu", "Kylian Mbappé"], "DİZİ / FİLM": ["Kurtlar Vadisi", "Kuzey Güney"], "YEMEK": ["Kebap", "Köfte", "Kısır"], "TATLI": ["Künefe", "Kazandibi"], "İÇECEK": ["Kahve", "Kefir"], "MESLEK": ["Kasap", "Kaptan"], "ENSTRÜMAN": ["Keman", "Klarnet", "Kanun"], "SPOR DALI": ["Karate", "Kayak", "Koşu"], "RENK": ["Kırmızı", "Kahverengi"], "MEYVE / SEBZE": ["Kiraz", "Karpuz", "Kabak"], "TAŞIT": ["Kamyon", "Kayık"], "MARKA": ["Koç", "Kia"], "ŞARKI / TÜRKÜ": ["Kara Sevda"], "OYUN ADI": ["Knight Online"], "ÇİZGİ FİLM / ANİME": ["Keloğlan", "Kung Fu Panda"], "TARİHİ KİŞİ": ["Kanuni Sultan Süleyman"], "UZAY / GEZEGEN": ["Kara Delik", "Kutup Yıldızı"], "VÜCUT ORGANI": ["Kalp", "Karaciğer", "Kulak"], "KIYAFET / AKSESUAR": ["Kazak", "Kemer", "Kravat"], "TEKNOLOJİK ALET": ["Klavye", "Kamera"], "OKUL EŞYASI": ["Kalem", "Kalemtıraş", "Kitap"], "BAŞKENT": ["Kiev", "Kahire", "Kabil"] },
-    "L": { "İSİM": ["Levent", "Lale", "Leyla"], "ŞEHİR": ["Lüleburgaz", "Londra"], "HAYVAN": ["Leylek", "Lama"], "BİTKİ": ["Limon", "Lahana"], "EŞYA": ["Lamba", "Leğen"], "ÜLKE": ["Litvanya", "Letonya"], "ÜNLÜ KİŞİ": ["Leonardo DiCaprio"], "FUTBOLCU": ["Lionel Messi", "Lewandowski"], "DİZİ / FİLM": ["Leyla ile Mecnun", "La Casa de Papel"], "YEMEK": ["Lahmacun", "Lazanya"], "TATLI": ["Lokma", "Lokum"], "İÇECEK": ["Limonata"], "MESLEK": ["Lokantacı"], "ENSTRÜMAN": ["Lavta"], "SPOR DALI": ["Lakros"], "RENK": ["Lacivert", "Lila"], "MEYVE / SEBZE": ["Limon", "Lahana"], "TAŞIT": ["Lokomotif"], "MARKA": ["LG", "Lenovo", "Lacoste"], "ŞARKI / TÜRKÜ": ["Lüküs Hayat"], "OYUN ADI": ["League of Legends", "Left 4 Dead"], "ÇİZGİ FİLM / ANİME": ["Looney Tunes"], "TARİHİ KİŞİ": ["Leonardo da Vinci"], "UZAY / GEZEGEN": ["Luna"], "VÜCUT ORGANI": ["Lenf Bezi"], "KIYAFET / AKSESUAR": ["Lastik Ayakkabı"], "TEKNOLOJİK ALET": ["Laptop"], "OKUL EŞYASI": ["Lazer İşaretleyici"], "BAŞKENT": ["Londra", "Lizbon"] },
-    "M": { "İSİM": ["Mert", "Melis", "Murat"], "ŞEHİR": ["Mersin", "Muğla", "Malatya"], "HAYVAN": ["Maymun", "Martı"], "BİTKİ": ["Muz", "Mandalina", "Maydanoz"], "EŞYA": ["Masa", "Makas"], "ÜLKE": ["Meksika", "Mısır"], "ÜNLÜ KİŞİ": ["Mustafa Sandal", "Murat Boz"], "FUTBOLCU": ["Modric", "Mertens"], "DİZİ / FİLM": ["Mucize Doktor", "Matrix"], "YEMEK": ["Mantı", "Menemen"], "TATLI": ["Muhallebi", "Magnolia"], "İÇECEK": ["Milkshake", "Maden Suyu"], "MESLEK": ["Mühendis", "Mimar", "Marangoz"], "ENSTRÜMAN": ["Mandolin", "Mızıka"], "SPOR DALI": ["Masa Tenisi", "Maraton"], "RENK": ["Mavi", "Mor"], "MEYVE / SEBZE": ["Muz", "Mandalina", "Mantar"], "TAŞIT": ["Motosiklet", "Metro"], "MARKA": ["Mercedes", "Microsoft", "Mavi"], "ŞARKI / TÜRKÜ": ["Mihriban"], "OYUN ADI": ["Minecraft", "Metin2"], "ÇİZGİ FİLM / ANİME": ["Mickey Mouse"], "TARİHİ KİŞİ": ["Mimar Sinan", "Mevlana"], "UZAY / GEZEGEN": ["Mars", "Merkür"], "VÜCUT ORGANI": ["Mide"], "KIYAFET / AKSESUAR": ["Mont", "Mendil"], "TEKNOLOJİK ALET": ["Monitör", "Mikrofon", "Mouse"], "OKUL EŞYASI": ["Makas"], "BAŞKENT": ["Madrid", "Moskova"] },
-    "N": { "İSİM": ["Naz", "Nehir", "Nihat"], "ŞEHİR": ["Niğde", "Nevşehir"], "HAYVAN": ["Narval"], "BİTKİ": ["Nar", "Nane", "Nohut"], "EŞYA": ["Nal", "Nevresim"], "ÜLKE": ["Norveç", "Nijerya"], "ÜNLÜ KİŞİ": ["Neşet Ertaş"], "FUTBOLCU": ["Neymar", "Nuri Şahin"], "DİZİ / FİLM": ["Narcos"], "YEMEK": ["Nohut Pilav"], "TATLI": ["Nuga"], "İÇECEK": ["Nane Limon", "Nar Suyu"], "MESLEK": ["Noter", "Nakliyeci"], "ENSTRÜMAN": ["Ney"], "SPOR DALI": ["Nişancılık"], "RENK": ["Nar Çiçeği"], "MEYVE / SEBZE": ["Nar", "Nohut"], "TAŞIT": ["Nakliye Kamyonu"], "MARKA": ["Nike", "Nokia", "Nissan"], "ŞARKI / TÜRKÜ": ["Neredesin Sen"], "OYUN ADI": ["Need for Speed"], "ÇİZGİ FİLM / ANİME": ["Naruto", "Niloya"], "TARİHİ KİŞİ": ["Napolyon", "Newton"], "UZAY / GEZEGEN": ["Neptün"], "VÜCUT ORGANI": ["Nöron"], "KIYAFET / AKSESUAR": ["Nazar Boncuğu"], "TEKNOLOJİK ALET": ["Notebook"], "OKUL EŞYASI": ["Not Defteri"], "BAŞKENT": ["New Delhi"] },
-    "O": { "İSİM": ["Onur", "Okan", "Orhan"], "ŞEHİR": ["Ordu", "Osmaniye"], "HAYVAN": ["Orangutan", "Orkinos"], "BİTKİ": ["Orkide", "Okaliptüs"], "EŞYA": ["Ok", "Oklava"], "ÜLKE": ["Umman"], "ÜNLÜ KİŞİ": ["Orhan Gencebay", "Okan Bayülgen"], "FUTBOLCU": ["Osimhen", "Oğuzhan Özyakup"], "DİZİ / FİLM": ["Oppenheimer"], "YEMEK": ["Omlet"], "TATLI": ["Oreo Tatlısı"], "İÇECEK": ["Oralet"], "MESLEK": ["Oyuncu", "Operatör"], "ENSTRÜMAN": ["Org", "Obua"], "SPOR DALI": ["Okçuluk"], "RENK": ["Okyanus Mavisi"], "MEYVE / SEBZE": ["Okra"], "TAŞIT": ["Otobüs", "Otomobil"], "MARKA": ["Opel", "Oppo"], "ŞARKI / TÜRKÜ": ["Olmaz Olsun"], "OYUN ADI": ["Overwatch", "Outlast"], "ÇİZGİ FİLM / ANİME": ["One Piece"], "TARİHİ KİŞİ": ["Osman Gazi"], "UZAY / GEZEGEN": ["Orion Takımyıldızı"], "VÜCUT ORGANI": ["Omurga"], "KIYAFET / AKSESUAR": ["Okul Forması"], "TEKNOLOJİK ALET": ["Oyun Konsolu"], "OKUL EŞYASI": ["Okul Çantası"], "BAŞKENT": ["Oslo", "Ottawa"] },
-    "Ö": { "İSİM": ["Ömer", "Özge", "Özlem"], "ŞEHİR": ["Ödemiş"], "HAYVAN": ["Ördek", "Örümcek"], "BİTKİ": ["Ökseotu"], "EŞYA": ["Önlük", "Örtü"], "ÜLKE": ["Özbekistan"], "ÜNLÜ KİŞİ": ["Özcan Deniz"], "FUTBOLCU": ["Mesut Özil"], "DİZİ / FİLM": ["Öyle Bir Geçer Zaman Ki"], "YEMEK": ["Özel Börek"], "TATLI": ["Höşmerim"], "İÇECEK": ["Özel Kahve"], "MESLEK": ["Öğretmen", "Öğrenci"], "ENSTRÜMAN": ["Ötücü Boru"], "SPOR DALI": ["Özgür Dalış"], "RENK": ["Ördek Başı Yeşili"], "MEYVE / SEBZE": ["Öküzgözü Üzümü"], "TAŞIT": ["Özel Jet"], "MARKA": ["Özdilek"], "ŞARKI / TÜRKÜ": ["Ölürüm Türkiyem"], "OYUN ADI": ["Örümcek Solitaire"], "ÇİZGİ FİLM / ANİME": ["Örümcek Adam"], "TARİHİ KİŞİ": ["Ömer Hayyam"], "UZAY / GEZEGEN": ["Ötegezegen"], "VÜCUT ORGANI": ["Öd Kesesi"], "KIYAFET / AKSESUAR": ["Önlük"], "TEKNOLOJİK ALET": ["Ölçüm Cihazı"], "OKUL EŞYASI": ["Öğrenci Kimliği"], "BAŞKENT": ["Bükreş"] },
-    "P": { "İSİM": ["Pınar", "Polat", "Pelin"], "ŞEHİR": ["Polatlı", "Paris"], "HAYVAN": ["Penguen", "Papağan", "Panda"], "BİTKİ": ["Portakal", "Patates", "Papatya"], "EŞYA": ["Pencere", "Perde", "Piyano"], "ÜLKE": ["Portekiz", "Polonya"], "ÜNLÜ KİŞİ": ["Pelin Karahan"], "FUTBOLCU": ["Pepe", "Paul Pogba"], "DİZİ / FİLM": ["Poyraz Karayel", "Peaky Blinders"], "YEMEK": ["Pilav", "Pizza", "Pide"], "TATLI": ["Profiterol", "Puding"], "İÇECEK": ["Portakal Suyu"], "MESLEK": ["Pilot", "Polis"], "ENSTRÜMAN": ["Piyano"], "SPOR DALI": ["Paten", "Paraşüt"], "RENK": ["Pembe"], "MEYVE / SEBZE": ["Portakal", "Patates", "Pırasa"], "TAŞIT": ["Planör"], "MARKA": ["Puma", "Philips", "PlayStation"], "ŞARKI / TÜRKÜ": ["Paramparça"], "OYUN ADI": ["PUBG", "Portal 2"], "ÇİZGİ FİLM / ANİME": ["Pokemon", "Pepee"], "TARİHİ KİŞİ": ["Piri Reis"], "UZAY / GEZEGEN": ["Plüton"], "VÜCUT ORGANI": ["Pankreas", "Parmak"], "KIYAFET / AKSESUAR": ["Pantolon", "Pijama", "Palto"], "TEKNOLOJİK ALET": ["Powerbank", "Projeksiyon"], "OKUL EŞYASI": ["Pergel"], "BAŞKENT": ["Paris", "Prag", "Pekin"] },
-    "R": { "İSİM": ["Rüzgar", "Rana", "Recep"], "ŞEHİR": ["Rize", "Roma"], "HAYVAN": ["Rakun"], "BİTKİ": ["Roka", "Rezene"], "EŞYA": ["Radyo", "Rende"], "ÜLKE": ["Rusya", "Romanya"], "ÜNLÜ KİŞİ": ["Rafet El Roman"], "FUTBOLCU": ["Rüştü Reçber", "Ramos"], "DİZİ / FİLM": ["Recep İvedik", "Rick and Morty"], "YEMEK": ["Risotto"], "TATLI": ["Revani"], "İÇECEK": ["Rezene Çayı"], "MESLEK": ["Ressam", "Radyolog"], "ENSTRÜMAN": ["Rebab"], "SPOR DALI": ["Ralli", "Ragbi"], "RENK": ["Ruj Kırmızısı"], "MEYVE / SEBZE": ["Roka"], "TAŞIT": ["Römork"], "MARKA": ["Renault", "Rolex", "Razer"], "ŞARKI / TÜRKÜ": ["Resimdeki Gözyaşları"], "OYUN ADI": ["Red Dead Redemption 2", "Roblox"], "ÇİZGİ FİLM / ANİME": ["Regular Show"], "TARİHİ KİŞİ": ["Rauf Denktaş"], "UZAY / GEZEGEN": ["Roket"], "VÜCUT ORGANI": ["Retina"], "KIYAFET / AKSESUAR": ["Robdöşambr"], "TEKNOLOJİK ALET": ["Router"], "OKUL EŞYASI": ["Resim Defteri"], "BAŞKENT": ["Roma", "Riyad"] },
-    "S": { "İSİM": ["Selin", "Serkan", "Sinan"], "ŞEHİR": ["Samsun", "Sivas", "Sinop"], "HAYVAN": ["Sincap", "Serçe"], "BİTKİ": ["Salatalık", "Soğan"], "EŞYA": ["Saat", "Sandalye", "Silgi"], "ÜLKE": ["Sırbistan", "Singapur"], "ÜNLÜ KİŞİ": ["Sezen Aksu", "Sertab Erener"], "FUTBOLCU": ["Sergen Yalçın", "Salah"], "DİZİ / FİLM": ["Suskunlar", "Stranger Things"], "YEMEK": ["Sarma", "Sucuklu Yumurta"], "TATLI": ["Sütlaç", "Supangle"], "İÇECEK": ["Salep", "Soda"], "MESLEK": ["Savcı", "Satıcı"], "ENSTRÜMAN": ["Saksafon", "Saz"], "SPOR DALI": ["Sörf", "Satranç"], "RENK": ["Sarı", "Siyah"], "MEYVE / SEBZE": ["Salatalık", "Soğan", "Sarımsak"], "TAŞIT": ["Sandal", "Scooter"], "MARKA": ["Samsung", "Sony"], "ŞARKI / TÜRKÜ": ["Sarı Çizmeli Mehmet Ağa"], "OYUN ADI": ["Sims", "Skyrim"], "ÇİZGİ FİLM / ANİME": ["SüngerBob", "Simpsonlar"], "TARİHİ KİŞİ": ["Sokrates", "Selahaddin Eyyubi"], "UZAY / GEZEGEN": ["Satürn", "Samanyolu"], "VÜCUT ORGANI": ["Safra Kesesi", "Saç"], "KIYAFET / AKSESUAR": ["Saat", "Sweatshirt"], "TEKNOLOJİK ALET": ["Smart TV"], "OKUL EŞYASI": ["Silgi", "Sulu Boya"], "BAŞKENT": ["Seul", "Stokholm", "Saraybosna"] },
-    "Ş": { "İSİM": ["Şeyma", "Şahin", "Şebnem"], "ŞEHİR": ["Şanlıurfa", "Şırnak"], "HAYVAN": ["Şahin", "Şempanze"], "BİTKİ": ["Şeftali", "Şalgam"], "EŞYA": ["Şapka", "Şemsiye", "Şişe"], "ÜLKE": ["Şili"], "ÜNLÜ KİŞİ": ["Şener Şen", "Şebnem Ferah"], "FUTBOLCU": ["Şenol Güneş"], "DİZİ / FİLM": ["Şahsiyet"], "YEMEK": ["Şakşuka", "Şiş Kebap"], "TATLI": ["Şekerpare"], "İÇECEK": ["Şalgam Suyu"], "MESLEK": ["Şoför", "Şarkıcı"], "ENSTRÜMAN": ["Şelpe Saz"], "SPOR DALI": ["Şampiyona Koşusu"], "RENK": ["Şeftali Rengi"], "MEYVE / SEBZE": ["Şeftali", "Şalgam"], "TAŞIT": ["Şilep"], "MARKA": ["Şölen"], "ŞARKI / TÜRKÜ": ["Şımarık"], "OYUN ADI": ["Satranç"], "ÇİZGİ FİLM / ANİME": ["Şirinler"], "TARİHİ KİŞİ": ["Şah İsmail"], "UZAY / GEZEGEN": ["Şira Yıldızı"], "VÜCUT ORGANI": ["Şah Damarı"], "KIYAFET / AKSESUAR": ["Şapka", "Şort"], "TEKNOLOJİK ALET": ["Şarj Aleti"], "OKUL EŞYASI": ["Şeffaf Dosya"], "BAŞKENT": ["Şam"] },
-    "T": { "İSİM": ["Tarık", "Tuğba", "Tolga"], "ŞEHİR": ["Trabzon", "Tekirdağ", "Tokat"], "HAYVAN": ["Tavşan", "Tilki", "Tavuk"], "BİTKİ": ["Turp", "Tarçın"], "EŞYA": ["Tabak", "Telefon", "Tencere"], "ÜLKE": ["Türkiye", "Tunus", "Tayland"], "ÜNLÜ KİŞİ": ["Tarkan", "Teoman"], "FUTBOLCU": ["Tuncay Şanlı", "Talisca"], "DİZİ / FİLM": ["Titanic", "The Witcher"], "YEMEK": ["Tantuni", "Tarhana"], "TATLI": ["Trileçe", "Tiramisu", "Tulumba"], "İÇECEK": ["Türk Kahvesi"], "MESLEK": ["Terzi", "Tamirci"], "ENSTRÜMAN": ["Trompet", "Tef", "Tambur"], "SPOR DALI": ["Tenis", "Tekvando"], "RENK": ["Turuncu", "Turkuaz"], "MEYVE / SEBZE": ["Turp", "Taze Fasulye"], "TAŞIT": ["Tren", "Traktör", "Taksi"], "MARKA": ["Toyota", "Tesla", "Togg"], "ŞARKI / TÜRKÜ": ["Tutam Yar Elinden"], "OYUN ADI": ["Tetris", "Team Fortress 2"], "ÇİZGİ FİLM / ANİME": ["Tom ve Jerry", "Tokyo Ghoul"], "TARİHİ KİŞİ": ["Timur"], "UZAY / GEZEGEN": ["Titan"], "VÜCUT ORGANI": ["Tiroit", "Tırnak"], "KIYAFET / AKSESUAR": ["Tişört", "Takım Elbise"], "TEKNOLOJİK ALET": ["Tablet", "Televizyon"], "OKUL EŞYASI": ["Tahta Kalemi"], "BAŞKENT": ["Tokyo", "Tahran", "Tiflis"] },
-    "U": { "İSİM": ["Umut", "Uğur", "Ufuk"], "ŞEHİR": ["Uşak"], "HAYVAN": ["Uğur Böceği", "Uskumru"], "BİTKİ": ["Unutma Beni"], "EŞYA": ["Uçak", "Ustura"], "ÜLKE": ["Ukrayna", "Uruguay"], "ÜNLÜ KİŞİ": ["Uğur Dündar"], "FUTBOLCU": ["Uğurcan Çakır"], "DİZİ / FİLM": ["Uzak Şehir"], "YEMEK": ["Uskumru Izgara"], "TATLI": ["Un Helvası"], "İÇECEK": ["Uçkun Suyu"], "MESLEK": ["Uzman"], "ENSTRÜMAN": ["Ud"], "SPOR DALI": ["Uzak Atlama"], "RENK": ["Uçuk Mavi"], "MEYVE / SEBZE": ["Urfa Biberi"], "TAŞIT": ["Uçak"], "MARKA": ["Ülker"], "ŞARKI / TÜRKÜ": ["Unutama Beni"], "OYUN ADI": ["Uncharted"], "ÇİZGİ FİLM / ANİME": ["Uzay Yolu"], "TARİHİ KİŞİ": ["Uluğ Bey"], "UZAY / GEZEGEN": ["Uranüs", "Uydu"], "VÜCUT ORGANI": ["Uyluk Kemiği"], "KIYAFET / AKSESUAR": ["Uyku Tulumu"], "TEKNOLOJİK ALET": ["USB Bellek"], "OKUL EŞYASI": ["Uhu"], "BAŞKENT": ["Ulan Batur"] },
-    "Ü": { "İSİM": ["Ümit", "Ülkü"], "ŞEHİR": ["Ürgüp", "Ünye"], "HAYVAN": ["Üveyik"], "BİTKİ": ["Üzüm"], "EŞYA": ["Ütü"], "ÜLKE": ["Ürdün"], "ÜNLÜ KİŞİ": ["Ümit Besen"], "FUTBOLCU": ["Ümit Davala"], "DİZİ / FİLM": ["Üç Kuruş"], "YEMEK": ["Üzümlü Pilav"], "TATLI": ["Üzümlü Kek"], "İÇECEK": ["Üzüm Suyu"], "MESLEK": ["Ürolog"], "ENSTRÜMAN": ["Üflemeli Çalgı"], "SPOR DALI": ["Üç Adım Atlama"], "RENK": ["Üzüm Yeşili"], "MEYVE / SEBZE": ["Üzüm"], "TAŞIT": ["Üstü Açık Araba"], "MARKA": ["Ülker"], "ŞARKI / TÜRKÜ": ["Üsküdar'a Gider İken"], "OYUN ADI": ["Üç Taş"], "ÇİZGİ FİLM / ANİME": ["Üç Küçük Domuzcuk"], "TARİHİ KİŞİ": ["III. Selim"], "UZAY / GEZEGEN": ["Ülker Takımyıldızı"], "VÜCUT ORGANI": ["Üst Dudak"], "KIYAFET / AKSESUAR": ["Üniforma"], "TEKNOLOJİK ALET": ["Ütü"], "OKUL EŞYASI": ["Üçgen Cetvel"], "BAŞKENT": ["Üsküp"] },
-    "V": { "İSİM": ["Volkan", "Veli", "Vildan"], "ŞEHİR": ["Van", "Viyana"], "HAYVAN": ["Vaşak", "Vatoz"], "BİTKİ": ["Vişne", "Vanilya"], "EŞYA": ["Vazo", "Valiz"], "ÜLKE": ["Vietnam", "Venezuela"], "ÜNLÜ KİŞİ": ["Volkan Konak"], "FUTBOLCU": ["Volkan Demirel", "Vinicius Jr"], "DİZİ / FİLM": ["Vikings", "V for Vendetta"], "YEMEK": ["Volovan"], "TATLI": ["Vişneli Ekmek"], "İÇECEK": ["Vişne Suyu"], "MESLEK": ["Veteriner", "Vali"], "ENSTRÜMAN": ["Viyola", "Viyolonsel"], "SPOR DALI": ["Voleybol"], "RENK": ["Vişne Çürüğü"], "MEYVE / SEBZE": ["Vişne"], "TAŞIT": ["Vapur", "Vagon"], "MARKA": ["Volvo", "Vestel", "Volkswagen"], "ŞARKI / TÜRKÜ": ["Vurgun"], "OYUN ADI": ["Valorant"], "ÇİZGİ FİLM / ANİME": ["Voltran"], "TARİHİ KİŞİ": ["Vivaldi"], "UZAY / GEZEGEN": ["Venüs"], "VÜCUT ORGANI": ["Vücut Kası"], "KIYAFET / AKSESUAR": ["Yelek"], "TEKNOLOJİK ALET": ["VR Gözlük"], "OKUL EŞYASI": ["Vektör Cetveli"], "BAŞKENT": ["Viyana", "Varşova", "Vatikan"] },
-    "Y": { "İSİM": ["Yusuf", "Yağmur", "Yasin"], "ŞEHİR": ["Yozgat", "Yalova"], "HAYVAN": ["Yılan", "Yunus", "Yengeç"], "BİTKİ": ["Yonca", "Yasemin"], "EŞYA": ["Yastık", "Yorgan", "Yüzük"], "ÜLKE": ["Yunanistan", "Yemen"], "ÜNLÜ KİŞİ": ["Yılmaz Erdoğan", "Yıldız Tilbe"], "FUTBOLCU": ["Yusuf Yazıcı", "Lamine Yamal"], "DİZİ / FİLM": ["Yaprak Dökümü", "Yargı"], "YEMEK": ["Yaprak Sarma", "Yayla Çorbası"], "TATLI": ["Yaş Pasta"], "İÇECEK": ["Yasemin Çayı"], "MESLEK": ["Yazar", "Yönetmen"], "ENSTRÜMAN": ["Yaylı Tambur"], "SPOR DALI": ["Yüzme", "Yelken"], "RENK": ["Yeşil"], "MEYVE / SEBZE": ["Yer Elması"], "TAŞIT": ["Yat", "Yelkenli"], "MARKA": ["Yamaha", "YouTube"], "ŞARKI / TÜRKÜ": ["Yalnızım Dostlarım"], "OYUN ADI": ["Yakuza"], "ÇİZGİ FİLM / ANİME": ["Yu-Gi-Oh!"], "TARİHİ KİŞİ": ["Yavuz Sultan Selim"], "UZAY / GEZEGEN": ["Yıldız", "Yörünge"], "VÜCUT ORGANI": ["Yemek Borusu", "Yüz"], "KIYAFET / AKSESUAR": ["Yüzük", "Yağmurluk"], "TEKNOLOJİK ALET": ["Yazıcı"], "OKUL EŞYASI": ["Yapıştırıcı"], "BAŞKENT": ["Yaounde"] },
-    "Z": { "İSİM": ["Zeynep", "Zafer", "Zehra"], "ŞEHİR": ["Zonguldak", "Zürih"], "HAYVAN": ["Zürafa", "Zebra"], "BİTKİ": ["Zeytin", "Zencefil"], "EŞYA": ["Zarf", "Zil"], "ÜLKE": ["Zambiya", "Zimbabve"], "ÜNLÜ KİŞİ": ["Zeki Müren"], "FUTBOLCU": ["Zinedine Zidane"], "DİZİ / FİLM": ["Zorro"], "YEMEK": ["Zeytinyağlı Fasulye"], "TATLI": ["Zerde"], "İÇECEK": ["Zencefilli Çay"], "MESLEK": ["Ziraat Mühendisi"], "ENSTRÜMAN": ["Zurna", "Zil"], "SPOR DALI": ["Zıpkınla Balık Avı"], "RENK": ["Zümrüt Yeşili"], "MEYVE / SEBZE": ["Zeytin", "Zencefil"], "TAŞIT": ["Zeplin"], "MARKA": ["Zara"], "ŞARKI / TÜRKÜ": ["Zeytinyağlı Yiyemem"], "OYUN ADI": ["Zelda"], "ÇİZGİ FİLM / ANİME": ["Zootropolis"], "TARİHİ KİŞİ": ["Ziya Gökalp"], "UZAY / GEZEGEN": ["Zühre"], "VÜCUT ORGANI": ["Zar"], "KIYAFET / AKSESUAR": ["Zıbın"], "TEKNOLOJİK ALET": ["Zamanlayıcı"], "OKUL EŞYASI": ["Zımba"], "BAŞKENT": ["Zagreb"] }
-  };
-
-  // =========================================================================
-  // 3. OYUN DURUMU (STATE)
-  // =========================================================================
-  const myId = "p_" + Math.random().toString(36).substring(2, 9);
-  let state = {
-    roomCode: "",
-    isHost: false,
-    playerName: "",
-    isReady: false,
-    players: {},
-    settings: {
-      mode: "classic", // "classic" | "aram"
-      rounds: 5,
-      duration: 60,
-      bot: "none"
-    },
-    currentRound: 1,
-    usedLetters: [],
-    usedBonusCats: [],
-    currentLetter: "A",
-    timer: 60,
-    timerInterval: null,
-    myFinishedAnnounced: false,
-    mySubmittedThisRound: false,
-    matchHintUsed: false,
-    matchDoubleUsed: false,
-    doubledCat: null,
-    liveProgress: {},
-    roundSubmissions: {},
-    voteBallots: {}
-  };
-
-  // =========================================================================
-  // 4. ARAM MODU KUTUSU & TEMA / SES
-  // =========================================================================
-  function toggleAramMode() {
-    // Odadaysa sadece kurucu değiştirebilir
-    if (state.roomCode && !state.isHost) {
-      showToast("Oyun modunu sadece oda kurucusu değiştirebilir.");
-      return;
-    }
-
-    const nextMode = state.settings.mode === "aram" ? "classic" : "aram";
-    state.settings.mode = nextMode;
-
-    if (nextMode === "aram") {
-      state.settings.duration = 120;
-      showToast("⚡ ARAM Modu Açıldı! (6 Random Kategori • 120sn • 3X Puan)");
-      playTone(660, "triangle", 0.14, 0.1);
-    } else {
-      state.settings.duration = 60;
-      showToast("Klasik Mod seçildi.");
-      playTone(440, "sine", 0.1, 0.08);
-    }
-
-    applyModeVisuals();
-    applySettingsToUI();
-
-    if (state.roomCode && state.isHost) {
-      sendBroadcast("settings_update", state.settings);
-    }
-  }
-
-  function applyModeVisuals() {
-    const isAram = state.settings.mode === "aram";
-    document.body.classList.toggle("aram-active", isAram);
-
-    const box = document.getElementById("aramToggleBox");
-    const pill = document.getElementById("aramPillState");
-    const lobbyBadge = document.getElementById("lobbyAramBadge");
-
-    box.classList.toggle("active", isAram);
-    pill.textContent = isAram ? "AÇIK" : "KAPALI";
-    if (lobbyBadge) {
-      lobbyBadge.style.display = isAram ? "inline-block" : "none";
-    }
-  }
-
-  let soundEnabled = true;
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
-  function playTone(freq, type = "sine", dur = 0.08, vol = 0.08) {
-    if (!soundEnabled) return;
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + dur);
-  }
-
-  function toggleSound() {
-    soundEnabled = !soundEnabled;
-    document.getElementById("soundToggle").textContent = soundEnabled ? "SES: AÇIK" : "SES: KAPALI";
-  }
-
-  function toggleTheme() {
-    const html = document.documentElement;
-    const isDark = html.getAttribute("data-theme") === "dark";
-    html.setAttribute("data-theme", isDark ? "light" : "dark");
-    document.getElementById("themeToggle").textContent = isDark ? "TEMA: KOYU" : "TEMA: AÇIK";
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.classList.add("show");
-    setTimeout(() => t.classList.remove("show"), 3200);
-  }
-
-  function switchView(viewId) {
-    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-    document.getElementById(viewId).classList.add("active");
-  }
-
-  function syncRoomCodeToUrl(code) {
-    const url = new URL(window.location.href);
-    if (code) {
-      url.searchParams.set("oda", code.replace("#", ""));
-    } else {
-      url.searchParams.delete("oda");
-    }
-    window.history.replaceState({}, "", url);
-  }
-
-  window.addEventListener("DOMContentLoaded", () => {
-    const params = new URLSearchParams(window.location.search);
-    const odaParam = params.get("oda");
-    if (odaParam) {
-      document.getElementById("joinCodeInput").value = "#" + odaParam.replace("#", "").toUpperCase();
-      showToast(`Davet bağlantısı algılandı: #${odaParam.toUpperCase()}`);
-    }
-  });
-
-  // =========================================================================
-  // 5. SUPABASE REALTIME KANAL & LOBİ YÖNETİMİ
-  // =========================================================================
-  function generateRoomCode() {
-    const nums = Math.floor(100 + Math.random() * 900);
-    const char = "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)];
-    return `#${nums}${char}`;
-  }
-
-  function getValidPlayerName() {
-    const val = document.getElementById("playerNameInput").value.trim();
-    if (!val) {
-      const rnd = "Oyuncu_" + Math.floor(100 + Math.random() * 900);
-      document.getElementById("playerNameInput").value = rnd;
-      return rnd;
-    }
-    return val;
-  }
-
-  function createRoom() {
-    state.playerName = getValidPlayerName();
-    state.roomCode = generateRoomCode();
-    state.isHost = true;
-    state.isReady = true;
-    syncRoomCodeToUrl(state.roomCode);
-    connectToRoomChannel();
-  }
-
-  function joinRoom() {
-    state.playerName = getValidPlayerName();
-    let code = document.getElementById("joinCodeInput").value.trim().toUpperCase();
-    if (!code) {
-      showToast("Lütfen geçerli bir oda kodu girin (Örn: #124G)");
-      return;
-    }
-    if (!code.startsWith("#")) code = "#" + code;
-    state.roomCode = code;
-    state.isHost = false;
-    state.isReady = false;
-    syncRoomCodeToUrl(state.roomCode);
-    connectToRoomChannel();
-  }
-
-  function connectToRoomChannel() {
-    if (roomChannel && supabaseClient) {
-      supabaseClient.removeChannel(roomChannel);
-    }
-
-    state.players = {
-      [myId]: {
-        id: myId,
-        name: state.playerName,
-        isHost: state.isHost,
-        isReady: state.isReady,
-        score: 0,
-        isBot: false,
-        joinedAt: Date.now()
-      }
-    };
-
-    document.getElementById("lobbyRoomCode").textContent = state.roomCode;
-    setupLobbyPermissions();
-    applySettingsToUI();
-    applyModeVisuals();
-    renderLobbyPlayers();
-    switchView("view-lobby");
-    playTone(520, "triangle", 0.12);
-
-    if (!isSupabaseReady) {
-      showToast("Yerel modda oda açıldı. Çoklu cihaz için Supabase URL/Key ekleyin.");
-      return;
-    }
-
-    const cleanTopic = "isim-sehir-" + state.roomCode.replace("#", "");
-    roomChannel = supabaseClient.channel(cleanTopic, {
-      config: { presence: { key: myId } }
-    });
-
-    roomChannel.on("presence", { event: "sync" }, async () => {
-      const presenceState = roomChannel.presenceState();
-      const updatedPlayers = {};
-
-      Object.keys(presenceState).forEach(key => {
-        const pData = presenceState[key][0];
-        if (pData) {
-          const existingScore = state.players[pData.id]?.score || 0;
-          updatedPlayers[pData.id] = { ...pData, score: existingScore };
-        }
-      });
-
-      const humanList = Object.values(updatedPlayers).filter(p => !p.isBot);
-      const hasActiveHost = humanList.some(p => p.isHost);
-
-      if (humanList.length > 0 && !hasActiveHost) {
-        humanList.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
-        const newHost = humanList[0];
-        newHost.isHost = true;
-        newHost.isReady = true;
-
-        if (newHost.id === myId) {
-          state.isHost = true;
-          state.isReady = true;
-          setupLobbyPermissions();
-          showToast("Oda kurucusu ayrıldı — Yeni kurucu sensin!");
-          await trackMyPresence();
-        }
-      }
-
-      if (state.settings.bot !== "none") {
-        updatedPlayers["ai_bot"] = createBotObject();
-      }
-
-      state.players = updatedPlayers;
-      renderLobbyPlayers();
-    });
-
-    roomChannel.on("broadcast", { event: "settings_update" }, ({ payload }) => {
-      state.settings = payload;
-      applySettingsToUI();
-      applyModeVisuals();
-      renderLobbyPlayers();
-    });
-
-    roomChannel.on("broadcast", { event: "round_start" }, ({ payload }) => {
-      startRoundClient(payload);
-    });
-
-    roomChannel.on("broadcast", { event: "progress_update" }, ({ payload }) => {
-      state.liveProgress[payload.playerId] = payload.count;
-      renderLiveProgress();
-    });
-
-    roomChannel.on("broadcast", { event: "player_finished_notice" }, ({ payload }) => {
-      appendLiveFeedNotice(`⚡ ${payload.byName}'ın eli bitti!`);
-    });
-
-    // Cevaplar geldiğinde hem kaydet hem hakem ekranı açıksa canlı güncelle
-    roomChannel.on("broadcast", { event: "submit_answers" }, ({ payload }) => {
-      state.roundSubmissions[payload.playerId] = {
-        answers: payload.answers,
-        doubledCat: payload.doubledCat
-      };
-      initBallotsForPlayer(payload.playerId);
-
-      if (document.getElementById("view-review").classList.contains("active")) {
-        renderReviewTable();
-      } else {
-        checkAllSubmissionsArrived();
-      }
-    });
-
-    roomChannel.on("broadcast", { event: "cast_ballot" }, ({ payload }) => {
-      if (!state.voteBallots[payload.cellKey]) {
-        state.voteBallots[payload.cellKey] = {};
-      }
-      state.voteBallots[payload.cellKey][payload.voterId] = payload.isValid;
-      if (document.getElementById("view-review").classList.contains("active")) {
-        renderReviewTable();
-      }
-    });
-
-    roomChannel.on("broadcast", { event: "match_end" }, ({ payload }) => {
-      state.players = payload.players;
-      showFinalPodium();
-    });
-
-    roomChannel.on("broadcast", { event: "back_to_lobby" }, async () => {
-      if (!state.isHost) {
-        state.isReady = false;
-        const rBtn = document.getElementById("readyBtn");
-        rBtn.textContent = "HAZIRIM";
-        rBtn.classList.remove("success");
-        await trackMyPresence();
-      }
-      renderLobbyPlayers();
-      switchView("view-lobby");
-    });
-
-    roomChannel.subscribe(async (status) => {
-      if (status === "SUBSCRIBED") {
-        await trackMyPresence();
-        if (state.isHost) {
-          sendBroadcast("settings_update", state.settings);
-        }
-        showToast(`${state.roomCode} odasına bağlanıldı!`);
-      }
-    });
-  }
-
-  async function trackMyPresence() {
-    if (!roomChannel || !isSupabaseReady) return;
-    await roomChannel.track({
-      id: myId,
-      name: state.playerName,
-      isHost: state.isHost,
-      isReady: state.isReady,
-      isBot: false,
-      joinedAt: state.players[myId]?.joinedAt || Date.now()
-    });
-  }
-
-  function sendBroadcast(event, payload) {
-    if (roomChannel && isSupabaseReady) {
-      roomChannel.send({ type: "broadcast", event, payload });
-    }
-  }
-
-  function setupLobbyPermissions() {
-    const isHost = state.isHost;
-    document.getElementById("startMatchBtn").style.display = isHost ? "inline-block" : "none";
-    document.getElementById("readyBtn").style.display = isHost ? "none" : "inline-block";
-    document.getElementById("settingMode").disabled = !isHost;
-    document.getElementById("settingRounds").disabled = !isHost;
-    document.getElementById("settingDuration").disabled = !isHost;
-    document.getElementById("settingBot").disabled = !isHost;
-    document.getElementById("settingsRoleTag").textContent = isHost ? "SEN KURUCUSUN" : "SADECE İZLEME";
-  }
-
-  function createBotObject() {
-    const label = state.settings.bot === "efsane" ? "AI BOT (EFSANE)" : "AI BOT (USTA)";
-    return {
-      id: "ai_bot",
-      name: label,
-      isHost: false,
-      isReady: true,
-      score: state.players["ai_bot"]?.score || 0,
-      isBot: true
-    };
-  }
-
-  function hostSyncSettings() {
-    if (!state.isHost) return;
-    const prevMode = state.settings.mode;
-    state.settings.mode = document.getElementById("settingMode").value;
-    state.settings.rounds = parseInt(document.getElementById("settingRounds").value, 10);
-
-    // Mod ARAM'a geçtiyse süreyi otomatik 120sn yap
-    if (prevMode !== "aram" && state.settings.mode === "aram") {
-      state.settings.duration = 120;
-      document.getElementById("settingDuration").value = "120";
-    } else if (prevMode === "aram" && state.settings.mode === "classic" && document.getElementById("settingDuration").value === "120") {
-      state.settings.duration = 60;
-      document.getElementById("settingDuration").value = "60";
-    } else {
-      state.settings.duration = parseInt(document.getElementById("settingDuration").value, 10);
-    }
-
-    state.settings.bot = document.getElementById("settingBot").value;
-
-    if (state.settings.bot !== "none") {
-      state.players["ai_bot"] = createBotObject();
-    } else {
-      delete state.players["ai_bot"];
-    }
-
-    applyModeVisuals();
-    renderLobbyPlayers();
-    sendBroadcast("settings_update", state.settings);
-  }
-
-  function applySettingsToUI() {
-    document.getElementById("settingMode").value = state.settings.mode;
-    document.getElementById("settingRounds").value = state.settings.rounds;
-    document.getElementById("settingDuration").value = state.settings.duration;
-    document.getElementById("settingBot").value = state.settings.bot;
-
-    if (state.settings.bot !== "none") {
-      state.players["ai_bot"] = createBotObject();
-    } else {
-      delete state.players["ai_bot"];
-    }
-  }
-
-  async function toggleReady() {
-    state.isReady = !state.isReady;
-    const btn = document.getElementById("readyBtn");
-    btn.textContent = state.isReady ? "HAZIR ✔" : "HAZIRIM";
-    btn.classList.toggle("success", state.isReady);
-    if (state.players[myId]) state.players[myId].isReady = state.isReady;
-    renderLobbyPlayers();
-    await trackMyPresence();
-  }
-
-  function renderLobbyPlayers() {
-    const list = document.getElementById("lobbyPlayerList");
-    const playersArr = Object.values(state.players);
-    document.getElementById("playerCount").textContent = playersArr.length;
-
-    const allReady = playersArr.length > 0 && playersArr.every(p => p.isHost || p.isBot || p.isReady);
-    const startBtn = document.getElementById("startMatchBtn");
-    const summaryTag = document.getElementById("readySummaryTag");
-
-    if (state.isHost) {
-      startBtn.disabled = !allReady;
-      startBtn.textContent = allReady ? "MAÇI BAŞLAT →" : "HAZIR OLMAYANLAR VAR";
-    }
-    summaryTag.textContent = allReady ? "HERKES HAZIR" : "HAZIRLIK BEKLENİYOR";
-
-    list.innerHTML = playersArr.map(p => `
-      <div class="player-row">
-        <div class="player-info">
-          <span>${escapeHtml(p.name)} ${p.id === myId ? "(Sen)" : ""}</span>
-          ${p.isHost ? '<span class="badge host">KURUCU</span>' : ''}
-          ${p.isBot ? '<span class="badge bot">YAPAY ZEKA</span>' : ''}
-        </div>
-        <div>
-          <span class="badge ${p.isReady ? 'ready' : ''}">${p.isReady ? 'HAZIR' : 'BEKLİYOR'}</span>
-        </div>
-      </div>
-    `).join("");
-  }
-
-  function copyRoomLink() {
-    const url = new URL(window.location.href);
-    url.searchParams.set("oda", state.roomCode.replace("#", ""));
-    navigator.clipboard.writeText(url.toString());
-    showToast(`Davet linki kopyalandı: ${url.toString()}`);
-  }
-
-  function leaveRoom() {
-    clearInterval(state.timerInterval);
-    syncRoomCodeToUrl("");
-    state.roomCode = "";
-    if (roomChannel && supabaseClient) {
-      supabaseClient.removeChannel(roomChannel);
-      roomChannel = null;
-    }
-    switchView("view-home");
-  }
-
-  // =========================================================================
-  // 6. MAÇ & TUR AKIŞI (KLASİK vs ARAM MODU)
-  // =========================================================================
-  function hostStartMatch() {
-    if (!state.isHost) return;
-    const playersArr = Object.values(state.players);
-    if (!playersArr.every(p => p.isHost || p.isBot || p.isReady)) {
-      showToast("Tüm oyuncular hazır olmadan maç başlatılamaz!");
-      return;
-    }
-
-    state.currentRound = 1;
-    state.usedLetters = [];
-    state.usedBonusCats = [];
-    Object.values(state.players).forEach(p => p.score = 0);
-    launchNewRoundAsHost();
-  }
-
-  function pick6UniqueAramCategories() {
-    const shuffled = [...ALL_ARAM_CATEGORIES];
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    return shuffled.slice(0, 6);
-  }
-
-  function launchNewRoundAsHost() {
-    const availableLetters = LETTERS.filter(l => !state.usedLetters.includes(l));
-    const chosenLetter = availableLetters[Math.floor(Math.random() * availableLetters.length)] || "A";
-    state.usedLetters.push(chosenLetter);
-
-    let roundCategories = [];
-    let roundDuration = state.settings.duration;
-
-    if (state.settings.mode === "aram") {
-      // ARAM MODU: 6 rastgele ve birbirinden farklı kategori + 120 saniye
-      roundCategories = pick6UniqueAramCategories();
-      roundDuration = 120;
-    } else {
-      let bonusCat = "ÜLKE";
-      if (state.currentRound > 1) {
-        const availBonus = BONUS_CATEGORIES.filter(c => !state.usedBonusCats.includes(c));
-        bonusCat = availBonus[Math.floor(Math.random() * availBonus.length)] || "MESLEK";
-      }
-      state.usedBonusCats.push(bonusCat);
-      roundCategories = [...BASE_CATEGORIES, bonusCat];
-    }
-
-    const payload = {
-      mode: state.settings.mode,
-      round: state.currentRound,
-      totalRounds: state.settings.rounds,
-      duration: roundDuration,
-      letter: chosenLetter,
-      categories: roundCategories,
-      players: state.players
-    };
-
-    startRoundClient(payload);
-    sendBroadcast("round_start", payload);
-  }
-
-  function startRoundClient(payload) {
-    clearInterval(state.timerInterval);
-    state.settings.mode = payload.mode || "classic";
-    state.currentRound = payload.round;
-    state.settings.rounds = payload.totalRounds;
-    state.settings.duration = payload.duration;
-    state.currentLetter = payload.letter;
-    ACTIVE_CATEGORIES = payload.categories || [...BASE_CATEGORIES, "ÜLKE"];
-    state.players = payload.players;
-    state.timer = payload.duration;
-    state.myFinishedAnnounced = false;
-    state.mySubmittedThisRound = false;
-    state.roundSubmissions = {};
-    state.voteBallots = {};
-    state.liveProgress = {};
-
-    applyModeVisuals();
-
-    Object.keys(state.players).forEach(pid => {
-      state.liveProgress[pid] = 0;
-    });
-
-    if (state.currentRound === 1) {
-      state.matchHintUsed = false;
-      state.matchDoubleUsed = false;
-    }
-
-    state.doubledCat = null;
-
-    const isAram = state.settings.mode === "aram";
-    const multLabel = isAram ? "3X" : "2X";
-
-    document.getElementById("liveFeed").innerHTML = "";
-    document.getElementById("finishEarlyBtn").disabled = false;
-    document.getElementById("finishEarlyBtn").textContent = "✔ ELİM BİTTİ BİLDİR";
-
-    const hintBtn = document.getElementById("btnHint");
-    hintBtn.disabled = state.matchHintUsed;
-    hintBtn.textContent = state.matchHintUsed
-      ? "💡 HARF İPUCU (KULLANILDI)"
-      : (isAram ? "🎲 RASTGELE İPUCU (1 HAK)" : "💡 HARF İPUCU (1 HAK)");
-
-    const dblStatus = document.getElementById("doubleStatusText");
-    dblStatus.innerHTML = state.matchDoubleUsed
-      ? `⚡ ${multLabel} Puan Çarpanı: <strong>KULLANILDI (0 HAK)</strong>`
-      : `⚡ ${multLabel} Puan Çarpanı: <strong>1 HAK KALDI</strong> (Tüm maçta 1 tur aktif edilebilir)`;
-
-    document.getElementById("hudRound").textContent = `${state.currentRound} / ${state.settings.rounds}`;
-    document.getElementById("hudScore").textContent = state.players[myId]?.score || 0;
-    document.getElementById("hudTimer").textContent = state.timer;
-    document.getElementById("hudTimer").classList.remove("urgent");
-
-    const barFill = document.getElementById("timerBarFill");
-    barFill.style.width = "100%";
-    barFill.className = "timer-bar-fill";
-
-    renderLiveProgress();
-    renderCategoryInputs();
-    switchView("view-game");
-
-    const letterEl = document.getElementById("hudLetter");
-    let spins = 0;
-    const spinInterval = setInterval(() => {
-      letterEl.textContent = LETTERS[Math.floor(Math.random() * LETTERS.length)];
-      playTone(300 + spins * 25, "square", 0.04, 0.04);
-      spins++;
-      if (spins > 14) {
-        clearInterval(spinInterval);
-        letterEl.textContent = state.currentLetter;
-        playTone(760, "triangle", 0.18, 0.1);
-        startCountdown();
-      }
-    }, 65);
-  }
-
-  function renderLiveProgress() {
-    const strip = document.getElementById("liveProgressStrip");
-    const playersArr = Object.values(state.players);
-    strip.innerHTML = `<span class="hud-label" style="margin-right:4px;">CANLI İLERLEME:</span>` + playersArr.map(p => {
-      const count = state.liveProgress[p.id] || 0;
-      const dots = Array.from({ length: 6 }, (_, i) => {
-        const filled = i < count;
-        const allDone = count === 6;
-        return `<span class="p-dot ${filled ? (allDone ? 'done-all' : 'filled') : ''}"></span>`;
-      }).join("");
-      return `
-        <div class="prog-player">
-          <span>${escapeHtml(p.name)}</span>
-          <div class="prog-dots">${dots}</div>
-          <span class="mono" style="font-size:11px; color:var(--text-muted);">${count}/6</span>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function broadcastMyLiveProgress() {
-    let filledCount = 0;
-    for (let i = 0; i < ACTIVE_CATEGORIES.length; i++) {
-      const inp = document.getElementById(`input-${i}`);
-      if (inp && inp.value.trim().length > 0) filledCount++;
-    }
-    if (state.liveProgress[myId] !== filledCount) {
-      state.liveProgress[myId] = filledCount;
-      renderLiveProgress();
-      sendBroadcast("progress_update", { playerId: myId, count: filledCount });
-    }
-  }
-
-  function renderCategoryInputs() {
-    const grid = document.getElementById("categoriesGrid");
-    const isAram = state.settings.mode === "aram";
-    const multLabel = isAram ? "3X PUAN" : "2X PUAN";
-
-    grid.innerHTML = ACTIVE_CATEGORIES.map((cat, idx) => {
-      const isBonus = isAram || idx === 5;
-      const disableMult = state.matchDoubleUsed && state.doubledCat !== cat;
-      return `
-        <div class="cat-card ${isBonus ? 'bonus-cat' : ''}" id="card-${idx}">
-          <div class="cat-top">
-            <span class="cat-name">
-              ${cat}
-              ${isAram ? '<span class="badge aram">ARAM</span>' : (idx === 5 ? '<span class="badge host">TUR ÖZEL</span>' : '')}
-            </span>
-            <button
-              type="button"
-              class="mult-btn"
-              id="mult-${idx}"
-              onclick="toggleMultiplier(${idx})"
-              ${disableMult ? 'disabled' : ''}
-            >${multLabel}</button>
+          <div class="card-top" style="margin-bottom: 16px;">
+            <span class="tag">OYUN // 01</span>
+            <span class="tag aram">⚡ ARAM DAHİL</span>
           </div>
-          <input
-            type="text"
-            class="cat-input"
-            id="input-${idx}"
-            data-cat="${cat}"
-            placeholder="${state.currentLetter} ile başlayan ${cat.toLowerCase()}..."
-            oninput="handleCategoryInput(this)"
-            autocomplete="off"
-          />
+          <h2 class="game-title">İSİM ŞEHİR ONLINE</h2>
+          <p class="game-desc">
+            Klasik İsim Şehir veya 6 rastgele kategorili, 120 saniyelik ve 3X puanlı kaotik ARAM modu. Canlı ilerleme ve çoğunluk oyu hakemliğiyle oynanır.
+          </p>
+          <div class="meta-list">
+            <span class="meta-pill">KLASİK + ARAM</span>
+            <span class="meta-pill">CANLI ODA</span>
+            <span class="meta-pill">AI BOT</span>
+          </div>
         </div>
-      `;
-    }).join("");
-  }
+        <a href="./isimsehir/" class="play-link primary">GİR OYNA →</a>
+      </article>
 
-  function handleCategoryInput(inputEl) {
-    validateLivePrefix(inputEl);
-    broadcastMyLiveProgress();
-  }
-
-  function validateLivePrefix(inputEl) {
-    const val = inputEl.value.trim();
-    if (!val) {
-      inputEl.classList.remove("invalid-prefix");
-      return;
-    }
-    const first = val.toLocaleUpperCase("tr-TR")[0];
-    if (first !== state.currentLetter) {
-      inputEl.classList.add("invalid-prefix");
-    } else {
-      inputEl.classList.remove("invalid-prefix");
-    }
-  }
-
-  function toggleMultiplier(idx) {
-    const cat = ACTIVE_CATEGORIES[idx];
-    const multLabel = state.settings.mode === "aram" ? "3X" : "2X";
-    if (state.matchDoubleUsed && state.doubledCat !== cat) return;
-
-    if (state.doubledCat === cat) {
-      state.doubledCat = null;
-      state.matchDoubleUsed = false;
-    } else {
-      state.doubledCat = cat;
-      state.matchDoubleUsed = true;
-    }
-
-    ACTIVE_CATEGORIES.forEach((c, i) => {
-      const card = document.getElementById(`card-${i}`);
-      const btn = document.getElementById(`mult-${i}`);
-      const active = state.doubledCat === c;
-      card.classList.toggle("doubled", active);
-      btn.classList.toggle("active", active);
-      btn.disabled = state.matchDoubleUsed && !active;
-    });
-
-    const dblStatus = document.getElementById("doubleStatusText");
-    dblStatus.innerHTML = state.matchDoubleUsed
-      ? `⚡ ${multLabel} Puan Çarpanı: <strong>BU TURDA AKTİF (${cat})</strong>`
-      : `⚡ ${multLabel} Puan Çarpanı: <strong>1 HAK KALDI</strong> (Tüm maçta 1 tur aktif edilebilir)`;
-
-    playTone(540, "sine", 0.06);
-  }
-
-  function useHint() {
-    if (state.matchHintUsed) return;
-    const bank = WORD_BANK[state.currentLetter] || {};
-    const isAram = state.settings.mode === "aram";
-
-    // Boş kutuların indekslerini topla
-    const emptyIndices = [];
-    for (let i = 0; i < ACTIVE_CATEGORIES.length; i++) {
-      const inp = document.getElementById(`input-${i}`);
-      if (inp && !inp.value.trim()) {
-        emptyIndices.push(i);
-      }
-    }
-
-    if (emptyIndices.length === 0) {
-      showToast("İpucu yerleştirmek için boş bir kutucuk bırakın.");
-      return;
-    }
-
-    // ARAM modunda boş kutular arasından RANDOM seç, Klasik modda sırayla seç
-    const candidateOrder = isAram
-      ? emptyIndices.sort(() => Math.random() - 0.5)
-      : emptyIndices;
-
-    for (const idx of candidateOrder) {
-      const cat = ACTIVE_CATEGORIES[idx];
-      const list = bank[cat];
-      if (list && list.length > 0) {
-        const inp = document.getElementById(`input-${idx}`);
-        inp.value = list[Math.floor(Math.random() * list.length)];
-        handleCategoryInput(inp);
-        state.matchHintUsed = true;
-        const btn = document.getElementById("btnHint");
-        btn.disabled = true;
-        btn.textContent = "💡 HARF İPUCU (KULLANILDI)";
-        playTone(680, "triangle", 0.12);
-        showToast(`${cat} için ipucu yerleştirildi! (Maç hakkı kullanıldı)`);
-        return;
-      }
-    }
-    showToast("Bu harf için uygun ipucu bulunamadı.");
-  }
-
-  function startCountdown() {
-    clearInterval(state.timerInterval);
-    const total = state.settings.duration;
-    const timerEl = document.getElementById("hudTimer");
-    const barFill = document.getElementById("timerBarFill");
-    let botStepDone = 0;
-
-    state.timerInterval = setInterval(() => {
-      state.timer--;
-      const current = Math.max(0, state.timer);
-      timerEl.textContent = current;
-
-      if (state.players["ai_bot"] && botStepDone < 6 && current % Math.max(3, Math.floor(total / 7)) === 0) {
-        botStepDone++;
-        state.liveProgress["ai_bot"] = botStepDone;
-        renderLiveProgress();
-      }
-
-      const pct = (current / total) * 100;
-      barFill.style.width = `${pct}%`;
-
-      if (pct <= 25) {
-        barFill.className = "timer-bar-fill danger";
-      } else if (pct <= 50) {
-        barFill.className = "timer-bar-fill warn";
-      }
-
-      if (current <= 10 && current > 0) {
-        timerEl.classList.add("urgent");
-        playTone(440, "sawtooth", 0.05, 0.05);
-      }
-
-      if (current <= 0) {
-        clearInterval(state.timerInterval);
-        submitMyRoundAnswers();
-      }
-    }, 1000);
-  }
-
-  function triggerElimBitti() {
-    if (state.myFinishedAnnounced) return;
-    state.myFinishedAnnounced = true;
-    const btn = document.getElementById("finishEarlyBtn");
-    btn.disabled = true;
-    btn.textContent = "✔ BİLDİRİLDİ";
-    appendLiveFeedNotice(`⚡ ${state.playerName}'ın eli bitti!`);
-    sendBroadcast("player_finished_notice", { byName: state.playerName });
-  }
-
-  function appendLiveFeedNotice(msg) {
-    const feed = document.getElementById("liveFeed");
-    const chip = document.createElement("div");
-    chip.className = "feed-chip";
-    chip.textContent = msg;
-    feed.appendChild(chip);
-    playTone(720, "triangle", 0.14, 0.09);
-  }
-
-  // =========================================================================
-  // 7. CEVAP GÖNDERİMİ & BOŞ GÖRÜNME SORUNU DÜZELTMESİ
-  // =========================================================================
-  function submitMyRoundAnswers() {
-    if (state.mySubmittedThisRound) return;
-    state.mySubmittedThisRound = true;
-
-    const answers = {};
-    ACTIVE_CATEGORIES.forEach((cat, idx) => {
-      const el = document.getElementById(`input-${idx}`);
-      answers[cat] = el ? el.value.trim() : "";
-    });
-
-    state.roundSubmissions[myId] = {
-      answers,
-      doubledCat: state.doubledCat
-    };
-    initBallotsForPlayer(myId);
-
-    if (state.isHost && state.settings.bot !== "none" && state.players["ai_bot"]) {
-      state.roundSubmissions["ai_bot"] = generateBotSubmission();
-      initBallotsForPlayer("ai_bot");
-    }
-
-    // Küçük rastgele gecikmeyle yayınla ki çoklu cihazlarda kanal paketi düşmesin
-    const jitter = Math.floor(Math.random() * 220);
-    setTimeout(() => {
-      sendBroadcast("submit_answers", {
-        playerId: myId,
-        answers,
-        doubledCat: state.doubledCat
-      });
-    }, jitter);
-
-    // Tüm insan oyuncuların cevaplarının ulaşması için 1.5sn bekle (geç gelenler de canlı tabloya eklenir)
-    setTimeout(() => {
-      if (document.getElementById("view-game").classList.contains("active")) {
-        openReviewScreen();
-      }
-    }, isSupabaseReady ? 1500 : 150);
-  }
-
-  function generateBotSubmission() {
-    const bank = WORD_BANK[state.currentLetter] || {};
-    const answers = {};
-    const accuracy = state.settings.bot === "efsane" ? 0.92 : 0.70;
-
-    ACTIVE_CATEGORIES.forEach(cat => {
-      if (Math.random() < accuracy && bank[cat] && bank[cat].length > 0) {
-        answers[cat] = bank[cat][Math.floor(Math.random() * bank[cat].length)];
-      } else {
-        answers[cat] = "";
-      }
-    });
-
-    const botDouble = state.currentRound === 1
-      ? ACTIVE_CATEGORIES[Math.floor(Math.random() * ACTIVE_CATEGORIES.length)]
-      : null;
-
-    return { answers, doubledCat: botDouble };
-  }
-
-  function checkAllSubmissionsArrived() {
-    const totalHumans = Object.values(state.players).filter(p => !p.isBot).length;
-    const humanSubmitted = Object.values(state.players).filter(p => !p.isBot && state.roundSubmissions[p.id]).length;
-    if (humanSubmitted >= totalHumans && document.getElementById("view-game").classList.contains("active")) {
-      openReviewScreen();
-    }
-  }
-
-  function initBallotsForPlayer(pid) {
-    const voters = getHumanVoters();
-    const sub = state.roundSubmissions[pid]?.answers || {};
-    ACTIVE_CATEGORIES.forEach(cat => {
-      const cellKey = `${pid}_${cat}`;
-      const word = (sub[cat] || "").trim();
-      const validStart = word.length >= 2 && word.toLocaleUpperCase("tr-TR")[0] === state.currentLetter;
-
-      if (!state.voteBallots[cellKey]) {
-        state.voteBallots[cellKey] = {};
-      }
-      voters.forEach(v => {
-        if (state.voteBallots[cellKey][v.id] === undefined) {
-          state.voteBallots[cellKey][v.id] = validStart;
-        }
-      });
-    });
-  }
-
-  // =========================================================================
-  // 8. ÇOĞUNLUK OYU KİLİDİ HAKEMLİK MATRİSİ & PUANLAMA (2X / 3X)
-  // =========================================================================
-  function getHumanVoters() {
-    return Object.values(state.players).filter(p => !p.isBot);
-  }
-
-  function isCellApprovedByMajority(cellKey, rawWord) {
-    const word = (rawWord || "").trim();
-    if (word.length < 2) return { approved: false, rejectCount: 0, totalVoters: 1 };
-
-    const voters = getHumanVoters();
-    const totalVoters = Math.max(1, voters.length);
-    const ballots = state.voteBallots[cellKey] || {};
-
-    let rejectCount = 0;
-    voters.forEach(v => {
-      if (ballots[v.id] === false) rejectCount++;
-    });
-
-    const approved = rejectCount <= (totalVoters / 2);
-    return { approved, rejectCount, totalVoters };
-  }
-
-  function openReviewScreen() {
-    clearInterval(state.timerInterval);
-    document.getElementById("reviewLetter").textContent = state.currentLetter;
-    document.getElementById("reviewRound").textContent = `${state.currentRound} / ${state.settings.rounds}`;
-
-    const nextBtn = document.getElementById("nextRoundBtn");
-    const waitText = document.getElementById("reviewWaitText");
-    if (state.isHost) {
-      nextBtn.style.display = "inline-block";
-      nextBtn.textContent = state.currentRound >= state.settings.rounds ? "LİDERLİK TABLOSUNU GÖSTER →" : "SONRAKİ TURA GEÇ →";
-      waitText.textContent = "Oyuncular oylamayı tamamladığında devam edebilirsin";
-    } else {
-      nextBtn.style.display = "none";
-      waitText.textContent = "Kurucunun sonraki tura geçmesi bekleniyor...";
-    }
-
-    Object.keys(state.players).forEach(pid => initBallotsForPlayer(pid));
-
-    renderReviewTable();
-    switchView("view-review");
-  }
-
-  function calculateRoundPoints() {
-    const playerIds = Object.keys(state.players);
-    const roundScores = {};
-    playerIds.forEach(pid => roundScores[pid] = 0);
-    const cellDetails = {};
-    const multFactor = state.settings.mode === "aram" ? 3 : 2;
-
-    ACTIVE_CATEGORIES.forEach(cat => {
-      const validWords = {};
-      playerIds.forEach(pid => {
-        const cellKey = `${pid}_${cat}`;
-        const raw = (state.roundSubmissions[pid]?.answers?.[cat] || "").trim();
-        const { approved } = isCellApprovedByMajority(cellKey, raw);
-        const norm = raw.toLocaleLowerCase("tr-TR");
-        if (approved && norm.length >= 2) {
-          validWords[pid] = norm;
-        }
-      });
-
-      const counts = {};
-      Object.values(validWords).forEach(w => counts[w] = (counts[w] || 0) + 1);
-      const totalValidPlayers = Object.keys(validWords).length;
-
-      playerIds.forEach(pid => {
-        const cellKey = `${pid}_${cat}`;
-        const w = validWords[pid];
-        let pts = 0;
-        if (w) {
-          if (totalValidPlayers === 1) pts = 20;
-          else if (counts[w] === 1) pts = 15;
-          else pts = 5;
-
-          if (state.roundSubmissions[pid]?.doubledCat === cat) {
-            pts *= multFactor;
-          }
-        }
-        cellDetails[cellKey] = pts;
-        roundScores[pid] += pts;
-      });
-    });
-
-    return { roundScores, cellDetails };
-  }
-
-  function renderReviewTable() {
-    const playerIds = Object.keys(state.players);
-    const { roundScores, cellDetails } = calculateRoundPoints();
-    const multLabel = state.settings.mode === "aram" ? "3X" : "2X";
-
-    const head = document.getElementById("reviewTableHead");
-    head.innerHTML = `<th>KATEGORİ</th>` + playerIds.map(pid =>
-      `<th>${escapeHtml(state.players[pid].name)} <span class="badge">+${roundScores[pid]}P</span></th>`
-    ).join("");
-
-    const body = document.getElementById("reviewTableBody");
-    body.innerHTML = ACTIVE_CATEGORIES.map(cat => {
-      const cells = playerIds.map(pid => {
-        const cellKey = `${pid}_${cat}`;
-        const subObj = state.roundSubmissions[pid];
-        const word = (subObj?.answers?.[cat] || "").trim();
-        const { approved, rejectCount, totalVoters } = isCellApprovedByMajority(cellKey, word);
-        const pts = cellDetails[cellKey] || 0;
-        const isDoubled = subObj?.doubledCat === cat;
-        const myVote = state.voteBallots[cellKey]?.[myId] !== false;
-
-        if (!subObj) {
-          return `<td><span style="color:var(--warning); font-size:11px;" class="mono">BEKLENİYOR...</span></td>`;
-        }
-
-        if (!word) {
-          return `<td><span style="color:var(--text-muted); font-size:12px;">— BOŞ —</span></td>`;
-        }
-
-        return `
-          <td>
-            <div class="ans-cell">
-              <div>
-                <span class="ans-word ${approved ? '' : 'rejected'}">${escapeHtml(word)}</span>
-                ${isDoubled ? `<span class="badge host">${multLabel}</span>` : ''}
-                <span class="vote-meta">${rejectCount}/${totalVoters} RED OYU</span>
-              </div>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span class="pts-tag">${pts}P</span>
-                <button
-                  class="vote-btn ${myVote ? 'my-ok' : 'my-no'}"
-                  title="Kendi oyunu değiştir"
-                  onclick="castMyWordBallot('${cellKey}')"
-                >
-                  ${myVote ? 'OYUN: ✔' : 'OYUN: ✖'}
-                </button>
-              </div>
-            </div>
-          </td>
-        `;
-      }).join("");
-
-      return `<tr><td class="mono" style="font-weight:800;">${cat}</td>${cells}</tr>`;
-    }).join("");
-  }
-
-  function castMyWordBallot(cellKey) {
-    if (!state.voteBallots[cellKey]) state.voteBallots[cellKey] = {};
-    const current = state.voteBallots[cellKey][myId] !== false;
-    const nextVote = !current;
-    state.voteBallots[cellKey][myId] = nextVote;
-
-    renderReviewTable();
-    sendBroadcast("cast_ballot", { cellKey, voterId: myId, isValid: nextVote });
-    playTone(480, "sine", 0.05);
-  }
-
-  function hostNextRound() {
-    if (!state.isHost) return;
-    const { roundScores } = calculateRoundPoints();
-    Object.keys(roundScores).forEach(pid => {
-      if (state.players[pid]) {
-        state.players[pid].score = (state.players[pid].score || 0) + roundScores[pid];
-      }
-    });
-
-    if (state.currentRound >= state.settings.rounds) {
-      sendBroadcast("match_end", { players: state.players });
-      showFinalPodium();
-    } else {
-      state.currentRound++;
-      launchNewRoundAsHost();
-    }
-  }
-
-  // =========================================================================
-  // 9. PODYUM & LİDERLİK TABLOSU
-  // =========================================================================
-  function showFinalPodium() {
-    const sorted = Object.values(state.players).sort((a, b) => (b.score || 0) - (a.score || 0));
-    const podium = document.getElementById("finalPodium");
-    const restBox = document.getElementById("leaderboardRest");
-
-    const top3 = sorted.slice(0, 3);
-    const others = sorted.slice(3);
-
-    const medals = ["1. ŞAMPİYON", "2. İKİNCİ", "3. ÜÇÜNCÜ"];
-    podium.innerHTML = top3.map((p, idx) => `
-      <div class="podium-pillar rank-${idx + 1}">
+      <!-- 2. OYUN: ETİKET // AVCISI -->
+      <article class="game-card">
         <div>
-          <span class="medal-tag">${medals[idx]}</span>
-          <div class="podium-name">${escapeHtml(p.name)}</div>
+          <div class="card-top" style="margin-bottom: 16px;">
+            <span class="tag">OYUN // 02</span>
+            <span class="tag price">YENİ OYUN</span>
+          </div>
+          <h2 class="game-title">ETİKET // AVCISI</h2>
+          <p class="game-desc">
+            Gerçek ürünlerin görsellerine ve açıklamalarına bakıp fiyatını tahmin et, cevabını kilitle ve en yakın tahmini yaparak podyuma çık.
+          </p>
+          <div class="meta-list">
+            <span class="meta-pill">GERÇEK ÜRÜNLER</span>
+            <span class="meta-pill">KAYNAK LİNKİ</span>
+            <span class="meta-pill">CANLI ODA</span>
+          </div>
         </div>
-        <div class="podium-score">${p.score || 0} P</div>
-      </div>
-    `).join("");
+        <a href="./fiyattahmin/" class="play-link secondary">GİR OYNA →</a>
+      </article>
+    </div>
 
-    if (others.length > 0) {
-      restBox.style.display = "block";
-      restBox.innerHTML = others.map((p, idx) => `
-        <div class="lb-row">
-          <span>#${idx + 4} — ${escapeHtml(p.name)}</span>
-          <span class="mono">${p.score || 0} PUAN</span>
-        </div>
-      `).join("");
-    } else {
-      restBox.style.display = "none";
+    <footer>
+      GİZLİBİLGİ GAMES — ÇOK OYUNCULU OYUN MERKEZİ
+    </footer>
+  </div>
+
+  <script>
+    // Eski davet linki (?oda=XXXX) ana sayfaya düşerse İsim Şehir'e yönlendir
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("oda")) {
+      window.location.replace(`./isimsehir/?oda=${encodeURIComponent(params.get("oda"))}`);
     }
 
-    playTone(660, "triangle", 0.25, 0.12);
-    switchView("view-final");
-  }
-
-  async function returnToLobby() {
-    if (state.isHost) {
-      sendBroadcast("back_to_lobby", {});
-    } else {
-      state.isReady = false;
-      const rBtn = document.getElementById("readyBtn");
-      rBtn.textContent = "HAZIRIM";
-      rBtn.classList.remove("success");
-      await trackMyPresence();
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      document.getElementById("themeToggle").textContent = isDark ? "TEMA: KOYU" : "TEMA: AÇIK";
     }
-    renderLobbyPlayers();
-    switchView("view-lobby");
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-</script>
+  </script>
 </body>
 </html>
