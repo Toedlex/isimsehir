@@ -549,6 +549,7 @@
   let client = null;
   let roomChannel = null;
   let isServerReady = false;
+  let nextProduct = null;
 
   function formatTL(val) {
     return Number(val || 0).toLocaleString("tr-TR", {
@@ -832,13 +833,30 @@
           category,
           brand: title.split(" ")[0],
           price: Number(price),
-          image: `https://placehold.co/600x400/18181b/ffffff?text=${encodeURIComponent(category.toUpperCase())}`,
+          image: `https://image.pollinations.ai/prompt/${encodeURIComponent(title + ", clean commercial product photography, studio lighting, minimalist background")}?width=640&height=420&nologo=true&seed=${idx}`,
           sourceUrl: `https://www.trendyol.com/sr?q=${q}`
         };
       });
       showToast(`${productPool.length} gerçek Türkiye ürünü yüklendi!`);
     }
   }
+  function pickRandomUnseenProduct() {
+  const seen = getSeenIds();
+  let available = productPool.filter(p => !seen.has(p.id));
+  if (available.length === 0) {
+    localStorage.removeItem(SEEN_KEY);
+    available = productPool;
+  }
+  return available[Math.floor(Math.random() * available.length)];
+}
+
+function preloadNextProduct() {
+  nextProduct = pickRandomUnseenProduct();
+  if (nextProduct && nextProduct.image) {
+    const img = new Image();
+    img.src = nextProduct.image; // Tarayıcı arka planda sadece bu 1 görseli hazırlar
+  }
+}
   async function hostStartMatch() {
     if (!state.isHost) return;
     await ensureProducts();
@@ -855,8 +873,12 @@
       usedProductIds.clear();
       available = productPool;
     }
-    const product = available[Math.floor(Math.random() * available.length)];
-    usedProductIds.add(product.id);
+    // Eğer önceden hazırlanmış ürün varsa onu kullan, yoksa yeni seç
+const currentProduct = nextProduct || pickRandomUnseenProduct();
+saveSeenId(currentProduct.id);
+
+// Ekrana currentProduct bilgilerini bastıktan hemen sonra bir sonrakini hazırla
+preloadNextProduct();
 
     const payload = {
       round: state.currentRound,
