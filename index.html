@@ -93,9 +93,23 @@
       letter-spacing: 0.08em;
     }
 
-    /* Akıcı Neo-Brutalist Buton Animasyonu (Hover + Active Push) */
+    /* RGB / Renk Geçişli Hover Animasyonu */
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes rgbSpin {
+      0%   { --angle: 0deg; }
+      100% { --angle: 360deg; }
+    }
+
+    /* Akıcı Neo-Brutalist Buton + RGB Hover + Active Push */
     button, .play-link {
       position: relative;
+      z-index: 1;
+      overflow: visible;
       font-family: 'Inter', sans-serif;
       font-weight: 800;
       font-size: 13px;
@@ -116,6 +130,35 @@
                   box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
                   background-color 0.15s ease,
                   color 0.15s ease;
+    }
+
+    button::before,
+    .play-link::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      background: conic-gradient(
+        from var(--angle),
+        #ff0040,
+        #ff9900,
+        #ffee00,
+        #00ff88,
+        #00ccff,
+        #7c3aed,
+        #ff00c8,
+        #ff0040
+      );
+      z-index: -1;
+      opacity: 0;
+      filter: blur(6px);
+      transition: opacity 0.25s ease;
+      animation: rgbSpin 2.5s linear infinite;
+      pointer-events: none;
+    }
+
+    button:hover:not(:disabled)::before,
+    .play-link:hover::before {
+      opacity: 1;
     }
 
     button:hover:not(:disabled),
