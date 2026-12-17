@@ -69,7 +69,6 @@
       color: var(--text);
       min-height: 80vh;
       display: flex;
-      flex-direction: column;
       justify-content: flex-start;
       align-items: center;
       background-image:
@@ -799,7 +798,7 @@
   async function ensureProducts() {
     if (productPool.length > 0) return;
     try {
-      const res = await fetch("/api/urunler");
+      const res = await fetch("urunler");
       if (!res.ok) throw new Error("API yanıt vermedi");
       const data = await res.json();
       productPool = (data.products || []).filter(p => p.image && p.price > 0);
