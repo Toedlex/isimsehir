@@ -93,72 +93,28 @@
       letter-spacing: 0.08em;
     }
 
-    /* Tüp İçinde Akan RGB Efekti */
-@keyframes rgbTubeFlow {
-  0%   { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
-}
+    button, .play-link {
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 16px;
+      box-shadow: var(--shadow-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
 
-button, .play-link {
-  position: relative;
-  z-index: 1;
-  overflow: visible;
-}
-
-button::before,
-.play-link::before {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  padding: 3px; /* Tüpün kalınlığı */
-  background: linear-gradient(
-    90deg,
-    #ff0040,
-    #ff9900,
-    #ffee00,
-    #00ff88,
-    #00ccff,
-    #7c3aed,
-    #ff00c8,
-    #ff0040
-  );
-  background-size: 200% 100%;
-  /* Sadece kenarlarda tüp/çerçeve olarak görünmesi için maske */
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  z-index: -1;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  animation: rgbTubeFlow 1.8s linear infinite;
-  pointer-events: none;
-}
-
-/* Hover anında tüp içinde ışık akmaya başlar */
-button:hover:not(:disabled)::before,
-.play-link:hover::before {
-  opacity: 1;
-}
-
-    button:hover:not(:disabled),
-    .play-link:hover {
+    button:hover, .play-link:hover {
       transform: translate(-2px, -2px);
       box-shadow: 4px 4px 0px var(--border);
-    }
-
-    button:active:not(:disabled),
-    .play-link:active {
-      transform: translate(2px, 2px);
-      box-shadow: 0px 0px 0px var(--border);
-      transition-duration: 0.05s;
-    }
-
-    button:focus-visible,
-    .play-link:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
     }
 
     .hero {
@@ -193,14 +149,10 @@ button:hover:not(:disabled)::before,
       flex-direction: column;
       justify-content: space-between;
       gap: 20px;
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.12s ease;
     }
 
-    .game-card:hover {
-      transform: translate(-3px, -3px);
-      box-shadow: 8px 8px 0px var(--border);
-    }
+    .game-card:hover { transform: translate(-2px, -2px); }
 
     .card-top {
       display: flex;
