@@ -13,7 +13,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  
   <script src="../config.js"></script>
+  <script src="./urunler.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -795,21 +797,48 @@
     switchView("view-home");
   }
 
-  async function ensureProducts() {
-    if (productPool.length > 0) return;
+  const SEEN_KEY = "gizlibilgi_seen_products_v1";
+
+  function getSeenIds() {
     try {
-      const res = await fetch("/api/urunler");
-      if (!res.ok) throw new Error("API yanıt vermedi");
-      const data = await res.json();
-      productPool = (data.products || []).filter(p => p.image && p.price > 0);
-      if (data.source === "live_trendyol") {
-        showToast("Canlı Trendyol ürünleri yüklendi!");
-      }
+      return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"));
     } catch (e) {
-      showToast("API'ye ulaşılamadı. Vercel ortamında test ettiğinden emin ol.");
+      return new Set();
     }
   }
 
+  function saveSeenId(id) {
+    const seen = getSeenIds();
+    seen.add(id);
+    if (seen.size >= productPool.length) {
+      localStorage.removeItem(SEEN_KEY);
+    } else {
+      localStorage.setItem(SEEN_KEY, JSON.stringify([...seen]));
+    }
+  }
+
+  async function ensureProducts() {
+    if (productPool.length > 0) return;
+
+    const compact = window.TR_PRODUCTS_COMPACT || [];
+    if (compact.length > 0) {
+      productPool = compact.map((item, idx) => {
+        const [title, category, price] = item;
+        const q = encodeURIComponent(title);
+        return {
+          id: "tr_" + idx,
+          title,
+          description: `${category} kategorisinde gerçek piyasa ürünü. Güncel ₺ fiyatını tahmin et!`,
+          category,
+          brand: title.split(" ")[0],
+          price: Number(price),
+          image: `https://placehold.co/600x400/18181b/ffffff?text=${encodeURIComponent(category.toUpperCase())}`,
+          sourceUrl: `https://www.trendyol.com/sr?q=${q}`
+        };
+      });
+      showToast(`${productPool.length} gerçek Türkiye ürünü yüklendi!`);
+    }
+  }
   async function hostStartMatch() {
     if (!state.isHost) return;
     await ensureProducts();
@@ -1013,6 +1042,7 @@
   function escapeHtml(str) {
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  
 </script>
 </body>
 </html>
