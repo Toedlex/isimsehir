@@ -93,7 +93,9 @@
       letter-spacing: 0.08em;
     }
 
+    /* Akıcı Neo-Brutalist Buton Animasyonu (Hover + Active Push) */
     button, .play-link {
+      position: relative;
       font-family: 'Inter', sans-serif;
       font-weight: 800;
       font-size: 13px;
@@ -109,12 +111,30 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      will-change: transform, box-shadow;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.15s ease,
+                  color 0.15s ease;
     }
 
-    button:hover, .play-link:hover {
+    button:hover:not(:disabled),
+    .play-link:hover {
       transform: translate(-2px, -2px);
       box-shadow: 4px 4px 0px var(--border);
+    }
+
+    button:active:not(:disabled),
+    .play-link:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--border);
+      transition-duration: 0.05s;
+    }
+
+    button:focus-visible,
+    .play-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .hero {
@@ -149,10 +169,14 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 20px;
-      transition: transform 0.12s ease;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .game-card:hover { transform: translate(-2px, -2px); }
+    .game-card:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 8px 8px 0px var(--border);
+    }
 
     .card-top {
       display: flex;
@@ -250,7 +274,7 @@
           </div>
           <h2 class="game-title">ETİKET // AVCISI</h2>
           <p class="game-desc">
-            Gerçek ürünlerin görsellerine ve açıklamalarına bakıp fiyatını tahmin et, cevabını kilitle ve en yakın tahmini yaparak podyuma çık.
+            Gerçek ürünlerin etiket ve açıklamalarına bakıp fiyatını tahmin et, cevabını kilitle ve en yakın tahmini yaparak podyuma çık.
           </p>
           <div class="meta-list">
             <span class="meta-pill">GERÇEK ÜRÜNLER</span>
@@ -270,7 +294,7 @@
   <script>
     const params = new URLSearchParams(window.location.search);
     if (params.get("oda")) {
-      window.location.replace(`./isimsehir/?oda=${encodeURIComponent(params.get("oda"))}`);
+      window.location.replace(`./isimsehir.html?oda=${encodeURIComponent(params.get("oda"))}`);
     }
 
     function syncThemeButton() {
