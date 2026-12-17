@@ -447,5 +447,4 @@ window.TR_PRODUCTS_COMPACT = [
   ["Eti Nero (Negro) 110 g", "Süpermarket", 24],
   ["Eti Hoşbeş Fındıklı 142 g", "Süpermarket", 35],
   ["Ülker Dido 35 g", "Süpermarket", 16],
-  ["Lindt Excellence %70 Bitter 100 g", "Süpermarket", 129]
-];
+  ["Lindt Excellence %70 Bitter 100 g", "Süpermarket", 129];
