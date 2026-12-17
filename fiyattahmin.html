@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  
-  <script src="../config.js"></script>
+
+  <script src="./config.js"></script>
   <script src="./urunler.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -268,25 +268,94 @@
     .hud-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--text-muted); }
     .hud-value { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 800; margin-top: 2px; }
 
+    /* FOTOĞRAFSIZ TİPOGRAFİK ÜRÜN ETİKETİ TASARIMI */
     .product-stage {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      grid-template-columns: 1.35fr 1fr;
       gap: 20px;
       align-items: stretch;
     }
     @media (max-width: 760px) {
       .product-stage { grid-template-columns: 1fr; }
     }
-    .product-img-wrap {
+
+    .product-ticket {
       background: var(--surface-alt);
       border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 20px 22px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 290px;
-      padding: 16px;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 250px;
+      position: relative;
     }
-    .product-img-wrap img { max-width: 100%; max-height: 300px; object-fit: contain; }
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px dashed var(--border);
+      padding-bottom: 12px;
+    }
+    .ticket-sku {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+    .ticket-body {
+      padding: 24px 0;
+    }
+    .ticket-title {
+      font-size: clamp(24px, 3.6vw, 36px);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+    .ticket-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .ticket-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-top: 2px dashed var(--border);
+      padding-top: 12px;
+    }
+    .ticket-brand {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .ticket-barcode {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: var(--text);
+      opacity: 0.75;
+      user-select: none;
+    }
+
+    .guess-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 20px;
+    }
     .price-input-wrap { display: flex; align-items: center; gap: 0; margin-bottom: 12px; }
     .currency-prefix {
       font-family: 'JetBrains Mono', monospace;
@@ -467,27 +536,32 @@
 
     <div class="card" style="margin-bottom: 16px;">
       <div class="product-stage">
-        <div class="product-img-wrap">
-          <img id="productImg" src="" alt="Ürün görseli" />
-        </div>
-        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:16px;">
-          <div>
+        <div class="product-ticket">
+          <div class="ticket-top">
             <span class="badge host" id="productCategory">KATEGORİ</span>
-            <h2 id="productTitle" style="font-size:22px; font-weight:900; margin:10px 0 8px;">Ürün yükleniyor...</h2>
-            <p id="productDesc" style="font-size:13.5px; color:var(--text-muted); line-height:1.5;"></p>
-            <div class="mono" style="font-size:12px; margin-top:10px; font-weight:700;" id="productBrand"></div>
+            <span class="ticket-sku" id="productSku">#TR-000</span>
           </div>
+          <div class="ticket-body">
+            <h2 class="ticket-title" id="productTitle">Ürün yükleniyor...</h2>
+            <p class="ticket-desc" id="productDesc"></p>
+          </div>
+          <div class="ticket-bottom">
+            <span class="ticket-brand" id="productBrand">MARKA</span>
+            <span class="ticket-barcode">▌█▌║▌║█│║▌│║█</span>
+          </div>
+        </div>
 
+        <div class="guess-panel">
           <div>
-            <label class="hud-label" style="display:block; margin-bottom:6px;">SENİN FİYAT TAHMİNİN (TL ₺)</label>
+            <label class="hud-label" style="display:block; margin-bottom:8px;">SENİN FİYAT TAHMİNİN (TL ₺)</label>
             <div class="price-input-wrap">
               <span class="currency-prefix">₺</span>
               <input type="number" step="1" min="0" id="guessInput" class="price-input" placeholder="0" />
             </div>
-            <button id="lockGuessBtn" class="primary" style="width:100%; padding:14px; font-size:14px;" onclick="lockMyGuess()">
-              🔒 TAHMİNİ KİLİTLE
-            </button>
           </div>
+          <button id="lockGuessBtn" class="primary" style="width:100%; padding:14px; font-size:14px;" onclick="lockMyGuess()">
+            🔒 TAHMİNİ KİLİTLE
+          </button>
         </div>
       </div>
     </div>
@@ -598,7 +672,6 @@
 
   const myId = "p_" + Math.random().toString(36).substring(2, 9);
   let productPool = [];
-  let usedProductIds = new Set();
   let state = {
     roomCode: "",
     isHost: false,
@@ -826,37 +899,39 @@
         const [title, category, price] = item;
         const q = encodeURIComponent(title);
         return {
-          id: "tr_" + idx,
+          id: "tr_" + String(idx + 1).padStart(3, "0"),
           title,
           description: `${category} kategorisinde gerçek piyasa ürünü. Güncel ₺ fiyatını tahmin et!`,
           category,
           brand: title.split(" ")[0],
           price: Number(price),
-          image: `https://placehold.co/600x400/18181b/ffffff?text=${encodeURIComponent(category.toUpperCase())}`,
           sourceUrl: `https://www.trendyol.com/sr?q=${q}`
         };
       });
       showToast(`${productPool.length} gerçek Türkiye ürünü yüklendi!`);
+    } else {
+      showToast("urunler.js bulunamadı!");
     }
   }
+
   async function hostStartMatch() {
     if (!state.isHost) return;
     await ensureProducts();
     if (productPool.length === 0) return;
     state.currentRound = 1;
-    usedProductIds.clear();
     Object.values(state.players).forEach(p => p.score = 0);
     launchRoundAsHost();
   }
 
   function launchRoundAsHost() {
-    let available = productPool.filter(p => !usedProductIds.has(p.id));
+    const seen = getSeenIds();
+    let available = productPool.filter(p => !seen.has(p.id));
     if (available.length === 0) {
-      usedProductIds.clear();
+      localStorage.removeItem(SEEN_KEY);
       available = productPool;
     }
     const product = available[Math.floor(Math.random() * available.length)];
-    usedProductIds.add(product.id);
+    saveSeenId(product.id);
 
     const payload = {
       round: state.currentRound,
@@ -883,11 +958,12 @@
     document.getElementById("hudRound").textContent = `${state.currentRound} / ${state.settings.rounds}`;
     document.getElementById("hudTimer").textContent = state.timer;
     document.getElementById("hudScore").textContent = state.players[myId]?.score || 0;
-    document.getElementById("productImg").src = payload.product.image;
+
     document.getElementById("productTitle").textContent = payload.product.title;
     document.getElementById("productDesc").textContent = payload.product.description;
     document.getElementById("productCategory").textContent = (payload.product.category || "GENEL").toUpperCase();
-    document.getElementById("productBrand").textContent = payload.product.brand ? `MARKA: ${payload.product.brand}` : "";
+    document.getElementById("productBrand").textContent = payload.product.brand ? `MARKA: ${payload.product.brand}` : "PİYASA ÜRÜNÜ";
+    document.getElementById("productSku").textContent = "#" + (payload.product.id || "TR").toUpperCase();
 
     const inp = document.getElementById("guessInput");
     inp.value = "";
@@ -1042,7 +1118,6 @@
   function escapeHtml(str) {
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  
 </script>
 </body>
 </html>
