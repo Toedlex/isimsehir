@@ -19,47 +19,47 @@
 
   <style>
     :root {
-      --bg: #F4F4F0;
+      --bg: #F7F7F2;
       --surface: #FFFFFF;
-      --surface-alt: #EAEAE4;
-      --text: #111111;
-      --text-muted: #5A5A55;
-      --border: #111111;
-      --accent: #0D9488;
-      --accent-fg: #FFFFFF;
-      --timer-bg: #18181B;
-      --timer-fg: #FAFAFA;
-      --success: #008A3E;
-      --warning: #D97706;
-      --danger: #DC2626;
-      --gold: #EAB308;
-      --silver: #94A3B8;
-      --bronze: #C2410C;
-      --grid-line: rgba(17, 17, 17, 0.06);
-      --shadow: 4px 4px 0px #111111;
-      --shadow-sm: 2px 2px 0px #111111;
-    }
-
-    [data-theme="dark"] {
-      --bg: #0D0D0D;
-      --surface: #161616;
-      --surface-alt: #202020;
-      --text: #F2F2EE;
-      --text-muted: #999992;
-      --border: #F2F2EE;
-      --accent: #14B8A6;
-      --accent-fg: #0D0D0D;
-      --timer-bg: #1E1E22;
-      --timer-fg: #F4F4F5;
-      --success: #10B981;
+      --surface-alt: #EFEFE8;
+      --text: #0E0E0E;
+      --text-muted: #52524C;
+      --border: #0E0E0E;
+      --accent: #00C98D;      /* Canlı Mint Turkuaz / Yıl Avcısı */
+      --accent-fg: #0E0E0E;
+      --timer-bg: #141418;
+      --timer-fg: #F6F6F2;
+      --success: #00C98D;
       --warning: #F59E0B;
       --danger: #EF4444;
       --gold: #FACC15;
+      --silver: #94A3B8;
+      --bronze: #EA580C;
+      --grid-line: rgba(14, 14, 14, 0.07);
+      --shadow: 5px 5px 0px #0E0E0E;
+      --shadow-sm: 2px 2px 0px #0E0E0E;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0A0A0C;
+      --surface: #141418;
+      --surface-alt: #1E1E24;
+      --text: #F6F6F2;
+      --text-muted: #9E9EA8;
+      --border: #F6F6F2;
+      --accent: #00F5A0;      /* Neon Mint */
+      --accent-fg: #0A0A0C;
+      --timer-bg: #1A1A22;
+      --timer-fg: #F6F6F2;
+      --success: #00F5A0;
+      --warning: #FBBF24;
+      --danger: #F87171;
+      --gold: #FACC15;
       --silver: #CBD5E1;
       --bronze: #FB923C;
-      --grid-line: rgba(255, 255, 255, 0.05);
-      --shadow: 4px 4px 0px #F2F2EE;
-      --shadow-sm: 2px 2px 0px #F2F2EE;
+      --grid-line: rgba(255, 255, 255, 0.06);
+      --shadow: 5px 5px 0px #F6F6F2;
+      --shadow-sm: 2px 2px 0px #F6F6F2;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -83,6 +83,23 @@
     .mono { font-family: 'JetBrains Mono', monospace; }
     .container { width: 100%; max-width: 1020px; margin: 0 auto; }
 
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes lockPop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
     header {
       display: flex;
       flex-wrap: wrap;
@@ -94,6 +111,7 @@
       border: 2px solid var(--border);
       box-shadow: var(--shadow);
       margin-bottom: 20px;
+      animation: fadeSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -123,7 +141,7 @@
       background: var(--surface-alt);
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
-    .dot.online { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .dot.online { background: var(--success); box-shadow: 0 0 8px var(--success); }
 
     button, .btn-link {
       font-family: 'Inter', sans-serif;
@@ -142,12 +160,14 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.15s ease;
     }
     button:hover:not(:disabled), .btn-link:hover {
       transform: translate(-2px, -2px);
       box-shadow: 4px 4px 0px var(--border);
+      filter: brightness(1.06);
     }
     button:active:not(:disabled), .btn-link:active {
       transform: translate(2px, 2px);
@@ -171,25 +191,8 @@
     }
     input:focus, select:focus { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--accent); }
 
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes lockPop {
-      0%   { transform: scale(1); }
-      50%  { transform: scale(1.03); }
-      100% { transform: scale(1); }
-    }
-
-    @keyframes shakeX {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
-    }
-
     .view { display: none; }
-    .view.active { display: block; animation: fadeSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    .view.active { display: block; animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
     .card {
@@ -197,6 +200,8 @@
       border: 2px solid var(--border);
       box-shadow: var(--shadow);
       padding: 22px;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .card-header {
       display: flex;
@@ -282,7 +287,7 @@
       background: var(--surface);
     }
     .badge.host { background: var(--accent); color: var(--accent-fg); }
-    .badge.ready, .badge.locked { background: var(--success); color: #FFF; }
+    .badge.ready, .badge.locked { background: var(--success); color: #0E0E0E; }
     .badge.wiki { background: var(--text); color: var(--bg); }
 
     .timer-bar-wrap { width: 100%; height: 11px; background: var(--surface-alt); border: 2px solid var(--border); margin-bottom: 14px; overflow: hidden; }
@@ -302,7 +307,7 @@
       background: var(--timer-bg);
       color: var(--timer-fg);
       border-color: var(--accent);
-      box-shadow: 3px 3px 0px var(--accent);
+      box-shadow: 4px 4px 0px var(--accent);
     }
     .hud-box.timer-box .hud-label { color: var(--accent); }
     .hud-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--text-muted); }
@@ -327,6 +332,11 @@
       flex-direction: column;
       justify-content: space-between;
       min-height: 250px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .event-ticket:hover {
+      border-color: var(--accent);
+      box-shadow: 4px 4px 0px var(--accent);
     }
     .ticket-top {
       display: flex;
@@ -671,15 +681,14 @@
   let roomChannel = null;
   let isServerReady = false;
 
-  // Oyunculara sabit, ayırt edici renk atama
   const PLAYER_PALETTE = [
-    "#0D9488", // Teal
+    "#00C98D", // Mint
     "#E11D48", // Rose Red
     "#2563EB", // Royal Blue
-    "#D97706", // Amber
-    "#7C3AED", // Violet
+    "#F59E0B", // Amber
+    "#8B5CF6", // Violet
     "#16A34A", // Green
-    "#EA580C", // Orange
+    "#FF4D00", // Mercan Orange
     "#DB2777"  // Pink
   ];
 
@@ -808,11 +817,9 @@
       showToast(`Davet bağlantısı algılandı: #${oda.toUpperCase()}`);
     }
     const guessInput = document.getElementById("guessInput");
-    // Sadece rakam girişine izin ver
     guessInput.addEventListener("input", () => {
       guessInput.value = guessInput.value.replace(/\D/g, "").slice(0, 4);
     });
-    // Enter ile tahmin kilitleme
     guessInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !state.myLocked) {
         e.preventDefault();
@@ -1009,9 +1016,8 @@
     if (filtered.length === 0) throw new Error("Uygun olay bulunamadı");
     const picked = filtered[Math.floor(Math.random() * filtered.length)];
     const cleanText = picked.text.replace(new RegExp(String(picked.year), "g"), "____");
-    const firstPage = picked.pages && picked.pages[0];
-    const wikiUrl = firstPage?.content_urls?.desktop?.page
-      || `https://tr.wikipedia.org/w/index.php?search=${encodeURIComponent(picked.text.slice(0, 60))}`;
+    const searchQuery = picked.text.replace(/[.,;:"'()]/g, " ").trim().slice(0, 80);
+    const wikiUrl = `https://tr.wikipedia.org/w/index.php?search=${encodeURIComponent(searchQuery)}`;
     return {
       text: cleanText,
       year: picked.year,
@@ -1124,7 +1130,6 @@
     const parsedYear = parseInt(rawStr, 10);
     const isValid = isFourDigits && parsedYear >= 1000 && parsedYear <= 2026;
 
-    // Kullanıcı kendi bastıysa 4 basamaklı geçerli yıl zorunlu
     if (!isTimeout && !isValid) {
       panel.classList.remove("error-shake");
       void panel.offsetWidth;
@@ -1134,7 +1139,7 @@
       return;
     }
 
-    const safeVal = isValid ? parsedYear : 0; // Süre biterse boş/geçersiz -> 0 (Cevap Yok)
+    const safeVal = isValid ? parsedYear : 0;
     state.myLocked = true;
     state.guesses[myId] = { value: safeVal, locked: true };
 
