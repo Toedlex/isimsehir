@@ -20,47 +20,47 @@
 
   <style>
     :root {
-      --bg: #F4F4F0;
+      --bg: #F7F7F2;
       --surface: #FFFFFF;
-      --surface-alt: #EAEAE4;
-      --text: #111111;
-      --text-muted: #5A5A55;
-      --border: #111111;
-      --accent: #22D89C;
+      --surface-alt: #EFEFE8;
+      --text: #0E0E0E;
+      --text-muted: #52524C;
+      --border: #0E0E0E;
+      --accent: #8B5CF6;      /* Canlı Siber Mor / Etiket Avcısı */
       --accent-fg: #FFFFFF;
-      --timer-bg: #18181B;
-      --timer-fg: #FAFAFA;
-      --success: #008A3E;
-      --warning: #D97706;
-      --danger: #DC2626;
-      --gold: #EAB308;
-      --silver: #94A3B8;
-      --bronze: #C2410C;
-      --grid-line: rgba(17, 17, 17, 0.06);
-      --shadow: 4px 4px 0px #111111;
-      --shadow-sm: 2px 2px 0px #111111;
-    }
-
-    [data-theme="dark"] {
-      --bg: #0D0D0D;
-      --surface: #161616;
-      --surface-alt: #202020;
-      --text: #F2F2EE;
-      --text-muted: #999992;
-      --border: #F2F2EE;
-      --accent: #22D89C;
-      --accent-fg: #FFFFFF;
-      --timer-bg: #1E1E22;
-      --timer-fg: #F4F4F5;
-      --success: #10B981;
+      --timer-bg: #141418;
+      --timer-fg: #F6F6F2;
+      --success: #00C98D;
       --warning: #F59E0B;
       --danger: #EF4444;
       --gold: #FACC15;
+      --silver: #94A3B8;
+      --bronze: #EA580C;
+      --grid-line: rgba(14, 14, 14, 0.07);
+      --shadow: 5px 5px 0px #0E0E0E;
+      --shadow-sm: 2px 2px 0px #0E0E0E;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0A0A0C;
+      --surface: #141418;
+      --surface-alt: #1E1E24;
+      --text: #F6F6F2;
+      --text-muted: #9E9EA8;
+      --border: #F6F6F2;
+      --accent: #A855F7;      /* Neon Mor */
+      --accent-fg: #FFFFFF;
+      --timer-bg: #1A1A22;
+      --timer-fg: #F6F6F2;
+      --success: #00F5A0;
+      --warning: #FBBF24;
+      --danger: #F87171;
+      --gold: #FACC15;
       --silver: #CBD5E1;
       --bronze: #FB923C;
-      --grid-line: rgba(255, 255, 255, 0.05);
-      --shadow: 4px 4px 0px #F2F2EE;
-      --shadow-sm: 2px 2px 0px #F2F2EE;
+      --grid-line: rgba(255, 255, 255, 0.06);
+      --shadow: 5px 5px 0px #F6F6F2;
+      --shadow-sm: 2px 2px 0px #F6F6F2;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -69,7 +69,7 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      min-height: 80vh;
+      min-height: 85vh;
       display: flex;
       justify-content: flex-start;
       align-items: center;
@@ -84,6 +84,17 @@
     .mono { font-family: 'JetBrains Mono', monospace; }
     .container { width: 100%; max-width: 1020px; margin: 0 auto; }
 
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes lockPop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
     header {
       display: flex;
       flex-wrap: wrap;
@@ -95,6 +106,7 @@
       border: 2px solid var(--border);
       box-shadow: var(--shadow);
       margin-bottom: 20px;
+      animation: fadeSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -124,7 +136,7 @@
       background: var(--surface-alt);
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
-    .dot.online { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .dot.online { background: var(--success); box-shadow: 0 0 8px var(--success); }
 
     button, .btn-link {
       font-family: 'Inter', sans-serif;
@@ -143,11 +155,23 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.15s ease;
     }
-    button:hover:not(:disabled), .btn-link:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0px var(--border); }
+    button:hover:not(:disabled), .btn-link:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0px var(--border);
+      filter: brightness(1.06);
+    }
+    button:active:not(:disabled), .btn-link:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--border);
+      transition-duration: 0.05s;
+    }
     button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
-    button.primary { background: #22D89C; color: var(--accent-fg); }
-    button.success { background: var(--success); color: #FFF; }
+    button.primary { background: var(--accent); color: var(--accent-fg); }
+    button.success { background: var(--success); color: #0E0E0E; }
     button.danger { background: var(--danger); color: #FFF; }
 
     input, select {
@@ -164,7 +188,7 @@
     input:focus, select:focus { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--accent); }
 
     .view { display: none; }
-    .view.active { display: block; }
+    .view.active { display: block; animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
     .card {
@@ -172,6 +196,8 @@
       border: 2px solid var(--border);
       box-shadow: var(--shadow);
       padding: 22px;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .card-header {
       display: flex;
@@ -243,10 +269,10 @@
       background: var(--surface);
     }
     .badge.host { background: var(--accent); color: var(--accent-fg); }
-    .badge.ready, .badge.locked { background: var(--success); color: #FFF; }
+    .badge.ready, .badge.locked { background: var(--success); color: #0E0E0E; }
 
     .timer-bar-wrap { width: 100%; height: 11px; background: var(--surface-alt); border: 2px solid var(--border); margin-bottom: 14px; overflow: hidden; }
-    .timer-bar-fill { height: 100%; width: 100%; background: var(--success); transition: width 0.9s linear, background-color 0.3s ease; }
+    .timer-bar-fill { height: 100%; width: 100%; background: var(--accent); transition: width 0.9s linear, background-color 0.3s ease; }
     .timer-bar-fill.warn { background: var(--warning); }
     .timer-bar-fill.danger { background: var(--danger); }
 
@@ -262,7 +288,7 @@
       background: var(--timer-bg);
       color: var(--timer-fg);
       border-color: var(--accent);
-      box-shadow: 3px 3px 0px var(--accent);
+      box-shadow: 4px 4px 0px var(--accent);
     }
     .hud-box.timer-box .hud-label { color: var(--accent); }
     .hud-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--text-muted); }
@@ -289,6 +315,11 @@
       justify-content: space-between;
       min-height: 250px;
       position: relative;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .product-ticket:hover {
+      border-color: var(--accent);
+      box-shadow: 4px 4px 0px var(--accent);
     }
     .ticket-top {
       display: flex;
@@ -356,7 +387,9 @@
       border: 2px solid var(--border);
       padding: 20px;
     }
-    .price-input-wrap { display: flex; align-items: center; gap: 0; margin-bottom: 12px; }
+    .guess-panel.locked-anim { animation: lockPop 0.22s ease; }
+
+    .price-input-wrap { display: flex; align-items: center; gap: 0; margin-bottom: 6px; }
     .currency-prefix {
       font-family: 'JetBrains Mono', monospace;
       font-size: 22px;
@@ -368,6 +401,7 @@
       border-right: none;
     }
     .price-input { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 800; padding: 10px 14px; }
+    .hint-text { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-muted); margin-bottom: 8px; }
 
     .table-wrap { overflow-x: auto; border: 2px solid var(--border); background: var(--surface); box-shadow: var(--shadow); margin: 18px 0; }
     table { width: 100%; border-collapse: collapse; }
@@ -418,7 +452,7 @@
 <div class="container">
   <header>
     <div class="brand">
-      <a href="../" class="brand-badge">← GİZLİBİLGİ GAMES</a>
+      <a href="./" class="brand-badge">← GİZLİBİLGİ GAMES</a>
       <h1>ETİKET // AVCISI</h1>
     </div>
     <div class="header-controls">
@@ -551,13 +585,14 @@
           </div>
         </div>
 
-        <div class="guess-panel">
+        <div class="guess-panel" id="guessPanel">
           <div>
             <label class="hud-label" style="display:block; margin-bottom:8px;">SENİN FİYAT TAHMİNİN (TL ₺)</label>
             <div class="price-input-wrap">
               <span class="currency-prefix">₺</span>
               <input type="number" step="1" min="0" id="guessInput" class="price-input" placeholder="0" />
             </div>
+            <div class="hint-text">Hızlı kilitlemek için <strong>ENTER</strong> tuşuna bas.</div>
           </div>
           <button id="lockGuessBtn" class="primary" style="width:100%; padding:14px; font-size:14px;" onclick="lockMyGuess()">
             🔒 TAHMİNİ KİLİTLE
@@ -607,7 +642,7 @@
       <div class="podium-stage" id="finalPodium"></div>
       <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
         <button class="primary" onclick="returnToLobby()">LOBİYE DÖN</button>
-        <a href="../" class="btn-link">← GİZLİBİLGİ GAMES</a>
+        <a href="./" class="btn-link">← GİZLİBİLGİ GAMES</a>
       </div>
     </div>
   </section>
@@ -712,6 +747,13 @@
       document.getElementById("joinCodeInput").value = "#" + oda.replace("#", "").toUpperCase();
       showToast(`Davet bağlantısı algılandı: #${oda.toUpperCase()}`);
     }
+    // Enter ile tahmin kilitleme
+    document.getElementById("guessInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !state.myLocked) {
+        e.preventDefault();
+        lockMyGuess();
+      }
+    });
   });
 
   function generateRoomCode() {
@@ -968,6 +1010,7 @@
     const inp = document.getElementById("guessInput");
     inp.value = "";
     inp.disabled = false;
+    setTimeout(() => inp.focus(), 120);
     const btn = document.getElementById("lockGuessBtn");
     btn.disabled = false;
     btn.textContent = "🔒 TAHMİNİ KİLİTLE";
@@ -1012,6 +1055,11 @@
     const btn = document.getElementById("lockGuessBtn");
     btn.disabled = true;
     btn.textContent = "✔ TAHMİN KİLİTLENDİ";
+
+    const panel = document.getElementById("guessPanel");
+    panel.classList.remove("locked-anim");
+    void panel.offsetWidth;
+    panel.classList.add("locked-anim");
 
     renderLockStrip();
     send("guess_lock", { playerId: myId, value: safeVal });
