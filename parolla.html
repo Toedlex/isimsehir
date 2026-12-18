@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PAROLLA — GİZLİBİLGİ Games</title>
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem("gizlibilgi_theme") || "light";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <script src="./config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg: #F7F7F2;
+      --surface: #FFFFFF;
+      --surface-alt: #EFEFE8;
+      --text: #0E0E0E;
+      --text-muted: #52524C;
+      --border: #0E0E0E;
+      --accent: #2563EB;      /* Elektrik Mavi / Parolla */
+      --accent-fg: #FFFFFF;
+      --timer-bg: #141418;
+      --timer-fg: #F6F6F2;
+      --success: #00C98D;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --gold: #FACC15;
+      --silver: #94A3B8;
+      --bronze: #EA580C;
+      --grid-line: rgba(14, 14, 14, 0.07);
+      --shadow: 5px 5px 0px #0E0E0E;
+      --shadow-sm: 2px 2px 0px #0E0E0E;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0A0A0C;
+      --surface: #141418;
+      --surface-alt: #1E1E24;
+      --text: #F6F6F2;
+      --text-muted: #9E9EA8;
+      --border: #F6F6F2;
+      --accent: #60A5FA;      /* Neon Mavi */
+      --accent-fg: #0A0A0C;
+      --timer-bg: #1A1A22;
+      --timer-fg: #F6F6F2;
+      --success: #00F5A0;
+      --warning: #FBBF24;
+      --danger: #F87171;
+      --gold: #FACC15;
+      --silver: #CBD5E1;
+      --bronze: #FB923C;
+      --grid-line: rgba(255, 255, 255, 0.06);
+      --shadow: 5px 5px 0px #F6F6F2;
+      --shadow-sm: 2px 2px 0px #F6F6F2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 32px 32px;
+      padding: 18px 16px 36px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .container { width: 100%; max-width: 1020px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-badge {
+      background: var(--text);
+      color: var(--bg);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 5px 9px;
+      border: 1.5px solid var(--border);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+    }
+    .brand h1 { font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; }
+
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+    .dot.online { background: var(--success); box-shadow: 0 0 8px var(--success); }
+
+    button, .btn-link {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      box-shadow: var(--shadow-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.15s ease;
+    }
+    button:hover:not(:disabled), .btn-link:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0px var(--border); }
+    button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0px 0px 0px var(--border); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    button.primary { background: var(--accent); color: var(--accent-fg); }
+    button.warning { background: var(--warning); color: #0E0E0E; }
+    button.danger { background: var(--danger); color: #FFF; }
+    button.success { background: var(--success); color: #0E0E0E; }
+
+    input, select {
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 10px 12px;
+      outline: none;
+      width: 100%;
+    }
+    input:focus, select:focus { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeSlideIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .card-title { font-size: 15px; font-weight: 900; text-transform: uppercase; }
+    .step-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    /* HARF ÇARKI (ŞERİT) */
+    .letter-ring {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 18px;
+      padding: 14px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .letter-node {
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 900;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .letter-node.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      transform: scale(1.18);
+      box-shadow: 2px 2px 0px var(--border);
+    }
+    .letter-node.correct { background: var(--success); color: #0E0E0E; }
+    .letter-node.wrong { background: var(--danger); color: #FFFFFF; }
+    .letter-node.pass { background: var(--warning); color: #0E0E0E; }
+
+    /* HUD */
+    .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 720px) { .hud { grid-template-columns: repeat(2, 1fr); } }
+    .hud-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 12px;
+      text-align: center;
+    }
+    .hud-box.timer-box {
+      background: var(--timer-bg);
+      color: var(--timer-fg);
+      border-color: var(--accent);
+      box-shadow: 4px 4px 0px var(--accent);
+    }
+    .hud-box.timer-box .hud-label { color: var(--accent); }
+    .hud-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .hud-value { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 800; margin-top: 2px; }
+
+    .question-box {
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      padding: 26px 24px;
+      margin-bottom: 18px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .q-letter-big {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .q-text {
+      font-size: clamp(18px, 2.6vw, 24px);
+      font-weight: 800;
+      line-height: 1.38;
+      letter-spacing: -0.01em;
+    }
+
+    .answer-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .answer-input {
+      flex: 1;
+      min-width: 220px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 13px 16px;
+    }
+
+    .feedback-bar {
+      margin-top: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      min-height: 22px;
+    }
+
+    .table-wrap { overflow-x: auto; border: 2px solid var(--border); background: var(--surface); box-shadow: var(--shadow); margin: 18px 0; text-align: left; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1.5px solid var(--border); padding: 10px 13px; text-align: left; font-size: 13.5px; }
+    th { background: var(--surface-alt); font-family: 'JetBrains Mono', monospace; font-size: 11.5px; text-transform: uppercase; }
+
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+    }
+    .badge.ok { background: var(--success); color: #0E0E0E; }
+    .badge.no { background: var(--danger); color: #FFF; }
+    .badge.pass { background: var(--warning); color: #0E0E0E; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      border: 2px solid var(--accent);
+      padding: 12px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="brand">
+      <a href="./" class="brand-badge">← GİZLİBİLGİ GAMES</a>
+      <h1>PAROLLA</h1>
+    </div>
+    <div class="header-controls">
+      <div class="status-pill">
+        <span class="dot" id="poolDot"></span>
+        <span id="poolText">HAVUZ YÜKLENİYOR...</span>
+      </div>
+      <button id="themeToggle" onclick="toggleTheme()">TEMA: KOYU</button>
+    </div>
+  </header>
+
+  <!-- 1. GİRİŞ EKRANI -->
+  <section id="view-home" class="view active">
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="field" style="margin-bottom: 0;">
+        <label for="playerNameInput">OYUNCU TAKMA ADIN</label>
+        <input type="text" id="playerNameInput" maxlength="18" placeholder="Örn: Toedlex" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">HIZLI OYUN</span>
+          <span class="step-tag">TEK KİŞİLİK</span>
+        </div>
+        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 18px;">
+          A'dan Z'ye tüm harflerdeki tanımları bil, bilemediklerini <strong>PAS</strong> geç ve süre bitmeden çarkı tamamla!
+        </p>
+        <div class="field">
+          <label for="soloDuration">SÜRE SEÇİMİ</label>
+          <select id="soloDuration">
+            <option value="180">3 DAKİKA (180 SN)</option>
+            <option value="240" selected>4 DAKİKA (240 SN - STANDART)</option>
+            <option value="300">5 DAKİKA (300 SN - RAHAT)</option>
+          </select>
+        </div>
+        <button class="primary" style="width: 100%; padding: 13px;" onclick="startGame()">
+          ▶ OYUNU BAŞLAT
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">VERİ KAYNAĞI</span>
+          <span class="step-tag">TDK JSON</span>
+        </div>
+        <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.55; margin-bottom: 12px;">
+          Bu sayfa otomatik olarak aynı klasördeki <strong><code>parolla-data.json</code></strong> dosyasını okur.
+          Dosya henüz eklenmediyse gömülü yedek kelime havuzuyla anında oynayabilirsin.
+        </p>
+        <div class="mono" style="font-size: 12px; padding: 10px; background: var(--surface-alt); border: 1.5px solid var(--border);" id="poolInfoBox">
+          Havuz durumu kontrol ediliyor...
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. OYUN EKRANI -->
+  <section id="view-game" class="view">
+    <div class="letter-ring" id="letterRing"></div>
+
+    <div class="hud">
+      <div class="hud-box timer-box">
+        <span class="hud-label">KALAN SÜRE</span>
+        <span class="hud-value" id="hudTimer">240</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">DOĞRU</span>
+        <span class="hud-value" style="color: var(--success);" id="hudCorrect">0</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">YANLIŞ</span>
+        <span class="hud-value" style="color: var(--danger);" id="hudWrong">0</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">PAS</span>
+        <span class="hud-value" style="color: var(--warning);" id="hudPass">0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="question-box">
+        <div class="q-letter-big" id="qLetterLabel">HARF: A</div>
+        <div class="q-text" id="qText">Soru yükleniyor...</div>
+      </div>
+
+      <div class="answer-row">
+        <input type="text" id="answerInput" class="answer-input" placeholder="Cevabını yaz..." autocomplete="off" />
+        <button class="primary" style="padding: 13px 22px;" onclick="submitAnswer()">CEVAPLA (ENTER)</button>
+        <button class="warning" style="padding: 13px 20px;" onclick="passQuestion()">PAS GEÇ</button>
+      </div>
+
+      <div class="feedback-bar" id="feedbackBar"></div>
+    </div>
+
+    <div style="display:flex; justify-content: flex-end; margin-top: 14px;">
+      <button class="danger" onclick="finishGame()">OYUNU BİTİR</button>
+    </div>
+  </section>
+
+  <!-- 3. SONUÇ EKRANI -->
+  <section id="view-result" class="view">
+    <div class="card" style="text-align: center;">
+      <span class="brand-badge">PAROLLA</span>
+      <h2 style="font-size: 30px; font-weight: 900; margin-top: 10px;">TUR TAMAMLANDI</h2>
+      <div class="hud" style="margin-top: 18px;">
+        <div class="hud-box">
+          <span class="hud-label">DOĞRU</span>
+          <span class="hud-value" style="color: var(--success);" id="resCorrect">0</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label">YANLIŞ</span>
+          <span class="hud-value" style="color: var(--danger);" id="resWrong">0</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label">PAS / BOŞ</span>
+          <span class="hud-value" style="color: var(--warning);" id="resPass">0</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label">BAŞARI</span>
+          <span class="hud-value" style="color: var(--accent);" id="resAccuracy">0%</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>HARF</th>
+              <th>DURUM</th>
+              <th>DOĞRU CEVAP</th>
+              <th>SENİN CEVABIN</th>
+              <th>TANIM</th>
+            </tr>
+          </thead>
+          <tbody id="resultTableBody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top: 16px;">
+        <button class="primary" onclick="startGame()">↻ YENİ OYUN</button>
+        <button onclick="switchView('view-home')">ANA EKRAN</button>
+        <a href="./" class="btn-link">← GİZLİBİLGİ GAMES</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const ALPHABET = ["A","B","C","Ç","D","E","F","G","H","I","İ","K","L","M","N","O","Ö","P","R","S","Ş","T","U","Ü","V","Y","Z"];
+
+  // parolla-data.json henüz yoksa devreye giren yedek havuz
+  const FALLBACK_POOL = {
+    "A": [{ word: "ABAJUR", def: "Işığı bir yere toplamak için kullanılan, genellikle koni biçiminde lamba siperi." }],
+    "B": [{ word: "BAVUL", def: "Yolculukta eşya koymaya yarayan, genellikle dikdörtgen biçiminde büyük çanta." }],
+    "C": [{ word: "CÜZDAN", def: "İçine para, kimlik vb. konulan katlanır küçük çanta." }],
+    "Ç": [{ word: "ÇEKİÇ", def: "Çivi çakmaya, madenleri dövmeye yarayan saplı alet." }],
+    "D": [{ word: "DEFTER", def: "Yazı yazmak için birbirine tutturulmuş kağıt yapraklardan oluşan araç." }],
+    "E": [{ word: "ELDİVEN", def: "Elleri soğuktan, kirden veya zarardan korumak için giyilen giysi." }],
+    "F": [{ word: "FENER", def: "İçinde ışık kaynağı bulunan, taşınabilir aydınlatma aracı." }],
+    "G": [{ word: "GÖZLÜK", def: "Gözleri korumak veya görme bozukluklarını düzeltmek için takılan camlı çerçeve." }],
+    "H": [{ word: "HAVLU", def: "Islaklığı kurulamak için kullanılan dokuma bez." }],
+    "I": [{ word: "IZGARA", def: "Üzerinde et, balık veya sebze pişirilen telli araç." }],
+    "İ": [{ word: "İSPENÇ", def: "Küçük boylu, süs olarak beslenen bir tür tavuk." }, { word: "İSKEMLE", def: "Arkalıksız, tek kişilik oturma eşyası." }],
+    "K": [{ word: "KİLİP", def: "Kısa film." }, { word: "KALEM", def: "Yazma, çizme gibi işlerde kullanılan araç." }],
+    "L": [{ word: "LAMBA", def: "Elektrik, gaz veya yağ ile aydınlatma sağlayan araç." }],
+    "M": [{ word: "MAKAS", def: "Kumaş, kağıt vb. kesmeye yarayan, birbirine eklenmiş iki keskin ağızlı araç." }],
+    "N": [{ word: "NALIN", def: "Özellikle hamamlarda giyilen, altı tahtadan ve yüksekçe ayak giysisi." }],
+    "O": [{ word: "OKLAVA", def: "Hamur açmaya yarayan ince, uzun ve yuvarlak tahta araç." }],
+    "Ö": [{ word: "ÖNLÜK", def: "Çalışırken giysilerin kirlenmesini önlemek için öne bağlanan örtü." }],
+    "P": [{ word: "PUSULA", def: "Kuzey yönünü gösteren ibreli yön bulma aracı." }],
+    "R": [{ word: "RADYO", def: "Sesleri elektromanyetik dalgalar halinde alıp yayan cihaz." }],
+    "S": [{ word: "SİLGİ", def: "Yazılmış veya çizilmiş şeyleri silmeye yarayan kauçuk vb. araç." }],
+    "Ş": [{ word: "ŞEMSİYE", def: "Yağmurdan veya güneşten korunmak için kullanılan, açılıp kapanabilen araç." }],
+    "T": [{ word: "TAKVİM", def: "Yılın aylarını, haftalarını ve günlerini gösteren çizelge." }],
+    "U": [{ word: "USTURA", def: "Tıraş olmaya yarayan, katlanabilir keskin bıçak." }],
+    "Ü": [{ word: "ÜTÜ", def: "Giysilerdeki kırışıklıkları ısı ve basınçla gidermeye yarayan ev aleti." }],
+    "V": [{ word: "VAZO", def: "İçine çiçek koymak için kullanılan cam, porselen vb. kap." }],
+    "Y": [{ word: "YASTIK", def: "Yatarken başın altına konulan, içi yumuşak maddeyle doldurulmuş torba." }],
+    "Z": [{ word: "ZARF", def: "İçine mektup, kart vb. konulan kağıt kılıf." }]
+  };
+
+  let WORD_POOL = FALLBACK_POOL;
+  let questions = [];
+  let currentIndex = 0;
+  let timer = 240;
+  let timerInterval = null;
+
+  function syncThemeButton() {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    document.getElementById("themeToggle").textContent = current === "dark" ? "TEMA: AÇIK" : "TEMA: KOYU";
+  }
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    const next = current === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("gizlibilgi_theme", next);
+    syncThemeButton();
+  }
+  syncThemeButton();
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function switchView(id) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  }
+
+  function normalizeTr(str) {
+    return String(str || "")
+      .trim()
+      .toLocaleUpperCase("tr-TR")
+      .replace(/Â/g, "A")
+      .replace(/Î/g, "İ")
+      .replace(/Û/g, "U");
+  }
+
+  async function loadWordPool() {
+    const dot = document.getElementById("poolDot");
+    const text = document.getElementById("poolText");
+    const info = document.getElementById("poolInfoBox");
+    try {
+      const res = await fetch("./parolla-data.json");
+      if (!res.ok) throw new Error("Dosya bulunamadı");
+      const data = await res.json();
+      let total = 0;
+      Object.values(data).forEach(arr => { total += Array.isArray(arr) ? arr.length : 0; });
+      if (total > 20) {
+        WORD_POOL = data;
+        dot.className = "dot online";
+        text.textContent = `TDK HAVUZU: ${total} KELİME`;
+        info.textContent = `parolla-data.json yüklendi! Toplam ${total} temizlenmiş kelime hazır.`;
+        return;
+      }
+      throw new Error("Yetersiz veri");
+    } catch (e) {
+      dot.className = "dot";
+      text.textContent = "YEDEK HAVUZ AKTİF";
+      info.textContent = "parolla-data.json bulunamadı. Şimdilik gömülü 27 harflik yedek havuz aktif.";
+    }
+  }
+  loadWordPool();
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const inp = document.getElementById("answerInput");
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitAnswer();
+      }
+    });
+  });
+
+  function buildRoundQuestions() {
+    questions = ALPHABET.map(letter => {
+      const list = WORD_POOL[letter] || FALLBACK_POOL[letter] || [{ word: letter, def: "Tanım bulunamadı." }];
+      const picked = list[Math.floor(Math.random() * list.length)];
+      return {
+        letter,
+        word: normalizeTr(picked.word),
+        def: picked.def,
+        status: "pending", // pending | pass | correct | wrong
+        userAnswer: ""
+      };
+    });
+  }
+
+  function startGame() {
+    clearInterval(timerInterval);
+    buildRoundQuestions();
+    currentIndex = 0;
+    timer = parseInt(document.getElementById("soloDuration").value, 10) || 240;
+
+    document.getElementById("hudTimer").textContent = timer;
+    document.getElementById("feedbackBar").textContent = "";
+    renderRing();
+    updateHud();
+    showCurrentQuestion();
+    switchView("view-game");
+
+    timerInterval = setInterval(() => {
+      timer--;
+      document.getElementById("hudTimer").textContent = Math.max(0, timer);
+      if (timer <= 0) {
+        clearInterval(timerInterval);
+        finishGame();
+      }
+    }, 1000);
+  }
+
+  function renderRing() {
+    const ring = document.getElementById("letterRing");
+    ring.innerHTML = questions.map((q, idx) => {
+      let cls = "letter-node";
+      if (idx === currentIndex && q.status !== "correct" && q.status !== "wrong") cls += " active";
+      else if (q.status === "correct") cls += " correct";
+      else if (q.status === "wrong") cls += " wrong";
+      else if (q.status === "pass") cls += " pass";
+      return `<div class="${cls}">${q.letter}</div>`;
+    }).join("");
+  }
+
+  function updateHud() {
+    document.getElementById("hudCorrect").textContent = questions.filter(q => q.status === "correct").length;
+    document.getElementById("hudWrong").textContent = questions.filter(q => q.status === "wrong").length;
+    document.getElementById("hudPass").textContent = questions.filter(q => q.status === "pass").length;
+  }
+
+  function showCurrentQuestion() {
+    const q = questions[currentIndex];
+    if (!q) return finishGame();
+    document.getElementById("qLetterLabel").textContent = `HARF: ${q.letter}`;
+    document.getElementById("qText").textContent = q.def;
+    const inp = document.getElementById("answerInput");
+    inp.value = "";
+    inp.placeholder = `${q.letter} ile başlayan cevap...`;
+    inp.focus();
+    renderRing();
+  }
+
+  function moveToNextUnanswered() {
+    const total = questions.length;
+    for (let step = 1; step <= total; step++) {
+      const idx = (currentIndex + step) % total;
+      if (questions[idx].status === "pending" || questions[idx].status === "pass") {
+        currentIndex = idx;
+        showCurrentQuestion();
+        return;
+      }
+    }
+    finishGame();
+  }
+
+  function submitAnswer() {
+    const inp = document.getElementById("answerInput");
+    const raw = inp.value.trim();
+    if (!raw) {
+      showToast("Bir cevap yaz veya PAS GEÇ butonunu kullan!");
+      return;
+    }
+
+    const q = questions[currentIndex];
+    const normUser = normalizeTr(raw);
+    q.userAnswer = normUser;
+
+    const fb = document.getElementById("feedbackBar");
+    if (normUser === q.word) {
+      q.status = "correct";
+      fb.style.color = "var(--success)";
+      fb.textContent = `✔ DOĞRU! (${q.word})`;
+    } else {
+      q.status = "wrong";
+      fb.style.color = "var(--danger)";
+      fb.textContent = `✖ YANLIŞ! Doğru cevap: ${q.word}`;
+    }
+
+    updateHud();
+    moveToNextUnanswered();
+  }
+
+  function passQuestion() {
+    const q = questions[currentIndex];
+    q.status = "pass";
+    const fb = document.getElementById("feedbackBar");
+    fb.style.color = "var(--warning)";
+    fb.textContent = `↷ ${q.letter} harfi pas geçildi.`;
+    updateHud();
+    moveToNextUnanswered();
+  }
+
+  function finishGame() {
+    clearInterval(timerInterval);
+    const correct = questions.filter(q => q.status === "correct").length;
+    const wrong = questions.filter(q => q.status === "wrong").length;
+    const pass = questions.filter(q => q.status === "pass" || q.status === "pending").length;
+    const accuracy = Math.round((correct / questions.length) * 100);
+
+    document.getElementById("resCorrect").textContent = correct;
+    document.getElementById("resWrong").textContent = wrong;
+    document.getElementById("resPass").textContent = pass;
+    document.getElementById("resAccuracy").textContent = `${accuracy}%`;
+
+    document.getElementById("resultTableBody").innerHTML = questions.map(q => {
+      const badgeCls = q.status === "correct" ? "ok" : (q.status === "wrong" ? "no" : "pass");
+      const badgeTxt = q.status === "correct" ? "DOĞRU" : (q.status === "wrong" ? "YANLIŞ" : "PAS / BOŞ");
+      return `
+        <tr>
+          <td class="mono" style="font-weight:900;">${q.letter}</td>
+          <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
+          <td class="mono" style="font-weight:800;">${q.word}</td>
+          <td class="mono">${q.userAnswer || "-"}</td>
+          <td style="font-size:12.5px; color:var(--text-muted);">${q.def}</td>
+        </tr>
+      `;
+    }).join("");
+
+    switchView("view-result");
+  }
+</script>
+</body>
+</html>
