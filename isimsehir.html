@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>İSİM ŞEHİR ONLINE — GİZLİBİLGİ Games</title>
+  <title>İSİM ŞEHİR - GİZLİBİLGİ Games</title>
   <script>
     (function () {
       const savedTheme = localStorage.getItem("gizlibilgi_theme") || "light";
@@ -321,7 +321,7 @@
   <header>
     <div class="brand">
       <a href="../" class="brand-badge">← GİZLİBİLGİ GAMES</a>
-      <h1>İSİM ŞEHİR ONLINE</h1>
+      <h1>İSİM ŞEHİR</h1>
       <div class="aram-mode-box" id="aramToggleBox" onclick="toggleAramMode()" title="ARAM Modunu Aç / Kapat">
         <span>⚡ ARAM</span>
         <span class="aram-pill-state" id="aramPillState">KAPALI</span>
@@ -353,7 +353,7 @@
           <span class="step-tag">KURUCU</span>
         </div>
         <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 18px;">
-          #124G formatında oda kodu ve paylaşılabilir davet linki oluştur. Üstteki <strong>⚡ ARAM</strong> kutusundan kaotik rastgele modu açabilirsin.
+          Oda oluştur ve paylaşılabilir davet linki ile arkadaşlarınla yarış . Üstteki <strong>⚡ ARAM</strong> kutusundan kaotik rastgele modu açabilirsin.
         </p>
         <button class="primary" style="width: 100%; padding: 13px;" onclick="createRoom()">
           + YENİ ODA OLUŞTUR
@@ -366,8 +366,8 @@
           <span class="step-tag">DAVETLİ</span>
         </div>
         <div class="field">
-          <label for="joinCodeInput">ODA KODU (#124G GİBİ)</label>
-          <input type="text" id="joinCodeInput" class="code-input" maxlength="6" placeholder="#124G" />
+          <label for="joinCodeInput">ODA KODU</label>
+          <input type="text" id="joinCodeInput" class="code-input" maxlength="6" placeholder="#***" />
         </div>
         <button style="width: 100%; padding: 13px;" onclick="joinRoom()">
           ODAYA BAĞLAN →
