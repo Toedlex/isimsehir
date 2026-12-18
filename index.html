@@ -32,7 +32,7 @@
     }
 
     [data-theme="dark"] {
-      --bg: #0A0A0C;              /* Koyu tema arka plan (geri eklendi!) */
+      --bg: #0A0A0C;              /* Koyu tema arka plan */
       --surface: #1F1612;         /* Koyu Kakao */
       --surface-alt: #2E2019;     /* Yanık Karamel */
       --text: #FFEDE0;            /* Sıcak Krem Beyaz */
@@ -47,8 +47,10 @@
       --shadow: 5px 5px 0px #E85D04;
       --shadow-sm: 2px 2px 0px #E85D04;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-/* Her oyun kartına kendi rengi (aynı doygunlukta) */
+
+    /* Her oyun kartına kendi rengi (aynı doygunlukta) */
     .game-card {
       --card-accent: var(--accent);
       --card-accent-fg: var(--accent-fg);
@@ -90,25 +92,6 @@
       --card-accent-fg: #1A1205;
     }
 
-    /* Kart içi buton ve rozetlerin kendi rengini alması */
-    .game-card .btn-play,
-    .game-card .card-btn,
-    .game-card button.play {
-      background: var(--card-accent) !important;
-      color: var(--card-accent-fg) !important;
-      border-color: var(--border);
-    }
-
-    .game-card:hover {
-      border-color: var(--card-accent);
-      box-shadow: 6px 6px 0px var(--card-accent);
-    }
-
-    .game-card .game-badge,
-    .game-card .step-tag.colored {
-      background: var(--card-accent);
-      color: var(--card-accent-fg);
-    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
@@ -239,21 +222,12 @@
     .game-card:nth-child(1) { animation-delay: 0.06s; }
     .game-card:nth-child(2) { animation-delay: 0.14s; }
     .game-card:nth-child(3) { animation-delay: 0.22s; }
+    .game-card:nth-child(4) { animation-delay: 0.30s; }
 
-    .game-card:nth-child(1):hover {
+    .game-card:hover {
       transform: translate(-4px, -4px);
-      box-shadow: 9px 9px 0px var(--accent);
-      border-color: var(--accent);
-    }
-    .game-card:nth-child(2):hover {
-      transform: translate(-4px, -4px);
-      box-shadow: 9px 9px 0px var(--aram);
-      border-color: var(--aram);
-    }
-    .game-card:nth-child(3):hover {
-      transform: translate(-4px, -4px);
-      box-shadow: 9px 9px 0px var(--teal);
-      border-color: var(--teal);
+      box-shadow: 9px 9px 0px var(--card-accent);
+      border-color: var(--card-accent);
     }
 
     .card-top {
@@ -271,9 +245,11 @@
       background: var(--surface-alt);
     }
 
-    .tag.aram { background: var(--aram); color: var(--aram-fg); border-color: var(--border); }
-    .tag.price { background: var(--accent); color: var(--accent-fg); border-color: var(--border); }
-    .tag.year { background: var(--teal); color: var(--teal-fg); border-color: var(--border); }
+    .game-card .tag.accent-tag {
+      background: var(--card-accent);
+      color: var(--card-accent-fg);
+      border-color: var(--border);
+    }
 
     .game-title {
       font-size: 26px;
@@ -301,9 +277,14 @@
       background: var(--bg);
     }
 
-    .play-link.primary { background: var(--accent); color: var(--accent-fg); width: 100%; padding: 14px; font-size: 14px; }
-    .play-link.secondary { background: var(--aram); color: var(--aram-fg); width: 100%; padding: 14px; font-size: 14px; }
-    .play-link.tertiary { background: var(--teal); color: var(--teal-fg); width: 100%; padding: 14px; font-size: 14px; }
+    .game-card .play-link {
+      background: var(--card-accent);
+      color: var(--card-accent-fg);
+      border-color: var(--border);
+      width: 100%;
+      padding: 14px;
+      font-size: 14px;
+    }
 
     footer {
       text-align: center;
@@ -312,6 +293,13 @@
       font-size: 12px;
       color: var(--text-muted);
     }
+
+    footer a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -331,7 +319,7 @@
         <div>
           <div class="card-top" style="margin-bottom: 16px;">
             <span class="tag">OYUN // 01</span>
-            <span class="tag aram">⚡ ARAM DAHİL</span>
+            <span class="tag accent-tag">⚡ ARAM DAHİL</span>
           </div>
           <h2 class="game-title">İSİM ŞEHİR</h2>
           <p class="game-desc">
@@ -343,14 +331,14 @@
             <span class="meta-pill">AI BOT</span>
           </div>
         </div>
-        <a href="./isimsehir.html" class="play-link primary">GİR OYNA →</a>
+        <a href="./isimsehir.html" class="play-link">GİR OYNA →</a>
       </article>
 
       <article class="game-card theme-etiket">
         <div>
           <div class="card-top" style="margin-bottom: 16px;">
             <span class="tag">OYUN // 02</span>
-            <span class="tag price">YENİ</span>
+            <span class="tag accent-tag">YENİ</span>
           </div>
           <h2 class="game-title">ETİKET AVCISI</h2>
           <p class="game-desc">
@@ -362,14 +350,14 @@
             <span class="meta-pill">HIZLI OYUN</span>
           </div>
         </div>
-        <a href="./fiyattahmin.html" class="play-link secondary">GİR OYNA →</a>
+        <a href="./fiyattahmin.html" class="play-link">GİR OYNA →</a>
       </article>
 
       <article class="game-card theme-time">
         <div>
           <div class="card-top" style="margin-bottom: 16px;">
             <span class="tag">OYUN // 03</span>
-            <span class="tag year">YENİ OYUN</span>
+            <span class="tag accent-tag">YENİ OYUN</span>
           </div>
           <h2 class="game-title">TIME GUESSR</h2>
           <p class="game-desc">
@@ -381,17 +369,18 @@
             <span class="meta-pill">GÜNCEL BİLGİLER</span>
           </div>
         </div>
-        <a href="./yilavcisi.html" class="play-link tertiary">GİR OYNA →</a>
+        <a href="./yilavcisi.html" class="play-link">GİR OYNA →</a>
       </article>
-       <article class="game-card theme-parolla">
+
+      <article class="game-card theme-parolla">
         <div>
           <div class="card-top" style="margin-bottom: 16px;">
             <span class="tag">OYUN // 04</span>
-            <span class="tag year">YENİ OYUN</span>
+            <span class="tag accent-tag">YENİ OYUN</span>
           </div>
           <h2 class="game-title">PAROLLA</h2>
           <p class="game-desc">
-            Bugünün soru setini oyna ve rekabete katıl ya da sadece bilgini sına
+            Bugünün soru setini oyna ve rekabete katıl ya da sadece bilgini sına.
           </p>
           <div class="meta-list">
             <span class="meta-pill">TDK SÖZLÜK</span>
@@ -399,14 +388,13 @@
             <span class="meta-pill">BİLGİ VERİCİ</span>
           </div>
         </div>
-        <a href="./parolla.html" class="play-link tertiary">GİR OYNA →</a>
+        <a href="./parolla.html" class="play-link">GİR OYNA →</a>
       </article>
-    </div>
     </div>
 
     <footer>
-  GİZLİBİLGİ GAMES - by <a href="https://x.com/ahmettnecdet" target="_blank" rel="noopener noreferrer">ans</a>
-</footer>
+      GİZLİBİLGİ GAMES - by <a href="https://x.com/ahmettnecdet" target="_blank" rel="noopener noreferrer">ans</a>
+    </footer>
   </div>
 
   <script>
