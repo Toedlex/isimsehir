@@ -24,6 +24,8 @@
       --accent: #FF3B00;
       --accent-fg: #FFFFFF;
       --aram: #7C3AED;
+      --teal: #0D9488;
+      --teal-fg: #FFFFFF;
       --grid-line: rgba(17, 17, 17, 0.06);
       --shadow: 5px 5px 0px #111111;
       --shadow-sm: 2px 2px 0px #111111;
@@ -39,6 +41,8 @@
       --accent: #FF4D1A;
       --accent-fg: #0D0D0D;
       --aram: #9333EA;
+      --teal: #14B8A6;
+      --teal-fg: #0D0D0D;
       --grid-line: rgba(255, 255, 255, 0.05);
       --shadow: 5px 5px 0px #F2F2EE;
       --shadow-sm: 2px 2px 0px #F2F2EE;
@@ -65,7 +69,7 @@
 
     .container {
       width: 100%;
-      max-width: 980px;
+      max-width: 1080px;
       margin: auto;
     }
 
@@ -136,7 +140,7 @@
 
     .games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 24px;
     }
 
@@ -171,6 +175,7 @@
 
     .tag.aram { background: var(--aram); color: #FFFFFF; border-color: var(--aram); }
     .tag.price { background: var(--accent); color: var(--accent-fg); border-color: var(--border); }
+    .tag.year { background: var(--teal); color: var(--teal-fg); border-color: var(--border); }
 
     .game-title {
       font-size: 26px;
@@ -199,7 +204,8 @@
     }
 
     .play-link.primary { background: var(--accent); color: var(--accent-fg); width: 100%; padding: 14px; font-size: 14px; }
-    .play-link.secondary { background: #22D89C; color: var(--accent-fg); width: 100%; padding: 14px; font-size: 14px; }
+    .play-link.secondary { background: var(--aram); color: #FFFFFF; width: 100%; padding: 14px; font-size: 14px; }
+    .play-link.tertiary { background: var(--teal); color: var(--teal-fg); width: 100%; padding: 14px; font-size: 14px; }
 
     footer {
       text-align: center;
@@ -227,9 +233,9 @@
         <div>
           <div class="card-top" style="margin-bottom: 16px;">
             <span class="tag">OYUN // 01</span>
-            <span class="tag aram">⚡ ARAM MODU</span>
+            <span class="tag aram">⚡ ARAM DAHİL</span>
           </div>
-          <h2 class="game-title">İSİM ŞEHİR</h2>
+          <h2 class="game-title">İSİM ŞEHİR ONLINE</h2>
           <p class="game-desc">
             Klasik İsim Şehir veya 6 rastgele kategorili, 120 saniyelik ve 3X puanlı kaotik ARAM modu. Canlı ilerleme ve çoğunluk oyu hakemliğiyle oynanır.
           </p>
@@ -239,16 +245,16 @@
             <span class="meta-pill">AI BOT</span>
           </div>
         </div>
-        <a href="./isimsehir.html" class="play-link primary">GİR OYNA</a>
+        <a href="./isimsehir.html" class="play-link primary">GİR OYNA →</a>
       </article>
 
       <article class="game-card">
         <div>
           <div class="card-top" style="margin-bottom: 16px;">
             <span class="tag">OYUN // 02</span>
-            <span class="tag price">YENİ OYUN</span>
+            <span class="tag price">POPÜLER</span>
           </div>
-          <h2 class="game-title">ETİKET AVCISI</h2>
+          <h2 class="game-title">ETİKET // AVCISI</h2>
           <p class="game-desc">
             Gerçek ürünlerin etiket ve açıklamalarına bakıp fiyatını tahmin et, cevabını kilitle ve en yakın tahmini yaparak podyuma çık.
           </p>
@@ -258,12 +264,31 @@
             <span class="meta-pill">CANLI ODA</span>
           </div>
         </div>
-        <a href="./fiyattahmin.html" class="play-link secondary">GİR OYNA</a>
+        <a href="./fiyattahmin.html" class="play-link secondary">GİR OYNA →</a>
+      </article>
+
+      <article class="game-card">
+        <div>
+          <div class="card-top" style="margin-bottom: 16px;">
+            <span class="tag">OYUN // 03</span>
+            <span class="tag year">YENİ OYUN</span>
+          </div>
+          <h2 class="game-title">YIL // AVCISI</h2>
+          <p class="game-desc">
+            Oyun, spor, popüler kültür ve Wikipedia'dan canlı çekilen tarihi olayların hangi yılda yaşandığını tahmin et, en yakın yılla puanları topla.
+          </p>
+          <div class="meta-list">
+            <span class="meta-pill">WİKİPEDİA API</span>
+            <span class="meta-pill">KAYNAK LİNKİ</span>
+            <span class="meta-pill">CANLI ODA</span>
+          </div>
+        </div>
+        <a href="./yilavcisi.html" class="play-link tertiary">GİR OYNA →</a>
       </article>
     </div>
 
     <footer>
-      GİZLİBİLGİ GAMES - by ans
+      GİZLİBİLGİ GAMES — ÇOK OYUNCULU OYUN MERKEZİ
     </footer>
   </div>
 

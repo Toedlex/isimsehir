@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YIL // AVCISI — GİZLİBİLGİ Games</title>
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem("gizlibilgi_theme") || "light";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <script src="./config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg: #F4F4F0;
+      --surface: #FFFFFF;
+      --surface-alt: #EAEAE4;
+      --text: #111111;
+      --text-muted: #5A5A55;
+      --border: #111111;
+      --accent: #0D9488;
+      --accent-fg: #FFFFFF;
+      --timer-bg: #18181B;
+      --timer-fg: #FAFAFA;
+      --success: #008A3E;
+      --warning: #D97706;
+      --danger: #DC2626;
+      --gold: #EAB308;
+      --silver: #94A3B8;
+      --bronze: #C2410C;
+      --grid-line: rgba(17, 17, 17, 0.06);
+      --shadow: 4px 4px 0px #111111;
+      --shadow-sm: 2px 2px 0px #111111;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0D0D0D;
+      --surface: #161616;
+      --surface-alt: #202020;
+      --text: #F2F2EE;
+      --text-muted: #999992;
+      --border: #F2F2EE;
+      --accent: #14B8A6;
+      --accent-fg: #0D0D0D;
+      --timer-bg: #1E1E22;
+      --timer-fg: #F4F4F5;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --gold: #FACC15;
+      --silver: #CBD5E1;
+      --bronze: #FB923C;
+      --grid-line: rgba(255, 255, 255, 0.05);
+      --shadow: 4px 4px 0px #F2F2EE;
+      --shadow-sm: 2px 2px 0px #F2F2EE;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 85vh;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 32px 32px;
+      padding: 18px 16px 32px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .container { width: 100%; max-width: 1020px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-badge {
+      background: var(--text);
+      color: var(--bg);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 5px 9px;
+      border: 1.5px solid var(--border);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+    }
+    .brand h1 { font-size: 19px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; }
+
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+    .dot.online { background: var(--success); box-shadow: 0 0 6px var(--success); }
+
+    button, .btn-link {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      box-shadow: var(--shadow-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    button:hover:not(:disabled), .btn-link:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0px var(--border);
+    }
+    button:active:not(:disabled), .btn-link:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--border);
+      transition-duration: 0.05s;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    button.primary { background: var(--accent); color: var(--accent-fg); }
+    button.danger { background: var(--danger); color: #FFF; }
+
+    input, select {
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 10px 12px;
+      outline: none;
+      width: 100%;
+    }
+    input:focus, select:focus { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes lockPop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .card-title { font-size: 15px; font-weight: 900; text-transform: uppercase; }
+    .step-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+    .code-input { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 800; text-transform: uppercase; text-align: center; letter-spacing: 0.12em; }
+
+    .room-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+    }
+    .room-code-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--surface-alt);
+      padding: 4px 14px;
+      border: 2px solid var(--border);
+    }
+    .player-list { display: flex; flex-direction: column; gap: 10px; }
+    .player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      font-weight: 700;
+    }
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+    }
+    .badge.host { background: var(--accent); color: var(--accent-fg); }
+    .badge.ready, .badge.locked { background: var(--success); color: #FFF; }
+    .badge.wiki { background: var(--text); color: var(--bg); }
+
+    .timer-bar-wrap { width: 100%; height: 11px; background: var(--surface-alt); border: 2px solid var(--border); margin-bottom: 14px; overflow: hidden; }
+    .timer-bar-fill { height: 100%; width: 100%; background: var(--accent); transition: width 0.9s linear, background-color 0.3s ease; }
+    .timer-bar-fill.warn { background: var(--warning); }
+    .timer-bar-fill.danger { background: var(--danger); }
+
+    .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .hud-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 12px;
+      text-align: center;
+    }
+    .hud-box.timer-box {
+      background: var(--timer-bg);
+      color: var(--timer-fg);
+      border-color: var(--accent);
+      box-shadow: 3px 3px 0px var(--accent);
+    }
+    .hud-box.timer-box .hud-label { color: var(--accent); }
+    .hud-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .hud-value { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 800; margin-top: 2px; }
+
+    .event-stage {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    @media (max-width: 760px) {
+      .event-stage { grid-template-columns: 1fr; }
+    }
+
+    .event-ticket {
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 250px;
+    }
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px dashed var(--border);
+      padding-bottom: 12px;
+    }
+    .ticket-body { padding: 24px 0; }
+    .ticket-title {
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    .ticket-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .ticket-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-top: 2px dashed var(--border);
+      padding-top: 12px;
+    }
+    .ticket-source {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .guess-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 20px;
+    }
+    .guess-panel.locked-anim { animation: lockPop 0.22s ease; }
+
+    .year-input-wrap { display: flex; align-items: center; gap: 0; margin-bottom: 6px; }
+    .year-prefix {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 13px 14px;
+      background: var(--text);
+      color: var(--bg);
+      border: 2px solid var(--border);
+      border-right: none;
+    }
+    .year-input {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 800;
+      padding: 10px 14px;
+      letter-spacing: 0.06em;
+    }
+    .hint-text { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-muted); margin-bottom: 8px; }
+
+    .table-wrap { overflow-x: auto; border: 2px solid var(--border); background: var(--surface); box-shadow: var(--shadow); margin: 18px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1.5px solid var(--border); padding: 11px 14px; text-align: left; }
+    th { background: var(--surface-alt); font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; }
+
+    .podium-stage { display: flex; align-items: flex-end; justify-content: center; gap: 14px; margin: 28px 0; flex-wrap: wrap; }
+    .podium-pillar {
+      flex: 1;
+      min-width: 190px;
+      max-width: 260px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 18px 14px;
+      text-align: center;
+    }
+    .podium-pillar.rank-1 { min-height: 200px; border-width: 3px; border-color: var(--accent); box-shadow: 6px 6px 0px var(--accent); order: 2; }
+    .podium-pillar.rank-2 { min-height: 165px; order: 1; }
+    .podium-pillar.rank-3 { min-height: 145px; order: 3; }
+    .medal-tag { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; padding: 3px 10px; border: 1.5px solid var(--border); margin-bottom: 10px; }
+    .rank-1 .medal-tag { background: var(--gold); color: #111; }
+    .rank-2 .medal-tag { background: var(--silver); color: #111; }
+    .rank-3 .medal-tag { background: var(--bronze); color: #FFF; }
+    .podium-score { font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 800; margin-top: 8px; color: var(--accent); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      border: 2px solid var(--accent);
+      padding: 12px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="brand">
+      <a href="./" class="brand-badge">← GİZLİBİLGİ GAMES</a>
+      <h1>YIL // AVCISI</h1>
+    </div>
+    <div class="header-controls">
+      <div class="status-pill">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">YEREL MOD</span>
+      </div>
+      <button id="themeToggle" onclick="toggleTheme()">TEMA: KOYU</button>
+    </div>
+  </header>
+
+  <section id="view-home" class="view active">
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="field" style="margin-bottom: 0;">
+        <label for="playerNameInput">OYUNCU TAKMA ADIN</label>
+        <input type="text" id="playerNameInput" maxlength="18" placeholder="Örn: Toedlex" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">YENİ ODA KUR</span>
+          <span class="step-tag">KURUCU</span>
+        </div>
+        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 18px;">
+          Tarih, oyun, spor ve Wikipedia olaylarının hangi yılda yaşandığını tahmin edeceğiniz bir oda oluştur.
+        </p>
+        <button class="primary" style="width: 100%; padding: 13px;" onclick="createRoom()">+ YENİ ODA OLUŞTUR</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">ODAYA KATIL</span>
+          <span class="step-tag">DAVETLİ</span>
+        </div>
+        <div class="field">
+          <label for="joinCodeInput">ODA KODU (#124G GİBİ)</label>
+          <input type="text" id="joinCodeInput" class="code-input" maxlength="6" placeholder="#124G" />
+        </div>
+        <button style="width: 100%; padding: 13px;" onclick="joinRoom()">ODAYA BAĞLAN →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-lobby" class="view">
+    <div class="room-banner">
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div>
+          <div class="hud-label">AKTİF ODA KODU</div>
+          <div class="room-code-display" id="lobbyRoomCode">#000X</div>
+        </div>
+        <button onclick="copyRoomLink()">DAVET LİNKİNİ KOPYALA</button>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="readyBtn" onclick="toggleReady()">HAZIRIM</button>
+        <button id="startMatchBtn" class="primary" style="display:none;" onclick="hostStartMatch()" disabled>OYUNU BAŞLAT →</button>
+        <button class="danger" onclick="leaveRoom()">ODADAN ÇIK</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">OYUNCULAR (<span id="playerCount">1</span>)</span>
+          <span class="step-tag" id="readySummaryTag">BEKLENİYOR</span>
+        </div>
+        <div class="player-list" id="lobbyPlayerList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">ODA AYARLARI</span>
+          <span class="step-tag" id="settingsRoleTag">KURUCU KONTROLÜ</span>
+        </div>
+        <div class="field">
+          <label>TUR SAYISI</label>
+          <select id="settingRounds" onchange="hostSyncSettings()">
+            <option value="3">3 TUR (HIZLI)</option>
+            <option value="5" selected>5 TUR (STANDART)</option>
+            <option value="8">8 TUR (MARATON)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label>TUR SÜRESİ</label>
+          <select id="settingDuration" onchange="hostSyncSettings()">
+            <option value="25">25 SANİYE</option>
+            <option value="35" selected>35 SANİYE</option>
+            <option value="50">50 SANİYE</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-game" class="view">
+    <div class="timer-bar-wrap">
+      <div class="timer-bar-fill" id="timerBarFill"></div>
+    </div>
+
+    <div class="hud">
+      <div class="hud-box">
+        <span class="hud-label">TUR</span>
+        <span class="hud-value" id="hudRound">1 / 5</span>
+      </div>
+      <div class="hud-box timer-box">
+        <span class="hud-label">KALAN SÜRE</span>
+        <span class="hud-value" id="hudTimer">35</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">PUANIN</span>
+        <span class="hud-value" id="hudScore">0</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 16px;">
+      <div class="event-stage">
+        <div class="event-ticket">
+          <div class="ticket-top">
+            <span class="badge host" id="eventCategory">KATEGORİ</span>
+            <span class="badge wiki" id="eventSourceBadge">HAVUZ</span>
+          </div>
+          <div class="ticket-body">
+            <h2 class="ticket-title" id="eventText">Olay yükleniyor...</h2>
+            <p class="ticket-desc" id="eventHint">Bu olay hangi yılda yaşandı?</p>
+          </div>
+          <div class="ticket-bottom">
+            <span class="ticket-source" id="eventDateMeta">TARİH KAYDI</span>
+            <span class="mono" style="font-size:12px; font-weight:900; opacity:0.65;">[ ____ ]</span>
+          </div>
+        </div>
+
+        <div class="guess-panel" id="guessPanel">
+          <div>
+            <label class="hud-label" style="display:block; margin-bottom:8px;">TAHMİN ETTİĞİN YIL</label>
+            <div class="year-input-wrap">
+              <span class="year-prefix">YIL</span>
+              <input type="number" min="1800" max="2026" id="guessInput" class="year-input" placeholder="2008" />
+            </div>
+            <div class="hint-text">Hızlı kilitlemek için <strong>ENTER</strong> tuşuna bas.</div>
+          </div>
+          <button id="lockGuessBtn" class="primary" style="width:100%; padding:14px; font-size:14px;" onclick="lockMyGuess()">
+            🔒 TAHMİNİ KİLİTLE
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 14px 18px;">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;" id="lockStatusStrip"></div>
+    </div>
+  </section>
+
+  <section id="view-result" class="view">
+    <div class="room-banner">
+      <div>
+        <div class="hud-label">DOĞRU YIL</div>
+        <h2 style="font-size: 36px; font-weight: 900; color: var(--accent);" id="realYearText">0000</h2>
+        <div style="font-size:14px; font-weight:700; margin-top:4px; max-width:580px;" id="resultEventText"></div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <a id="wikiSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-link">🔗 WİKİPEDİA'DA OKU</a>
+        <button id="nextRoundBtn" class="primary" style="display:none;" onclick="hostNextRound()">SONRAKİ OLAY →</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>OYUNCU</th>
+            <th>TAHMİN</th>
+            <th>FARK</th>
+            <th>TUR PUANI</th>
+            <th>TOPLAM</th>
+          </tr>
+        </thead>
+        <tbody id="resultTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="view-final" class="view">
+    <div class="card" style="text-align: center;">
+      <span class="brand-badge">YIL // AVCISI</span>
+      <h2 style="font-size: 30px; font-weight: 900; margin-top: 10px;">ŞAMPİYONLUK PODYUMU</h2>
+      <div class="podium-stage" id="finalPodium"></div>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <button class="primary" onclick="returnToLobby()">LOBİYE DÖN</button>
+        <a href="./" class="btn-link">← GİZLİBİLGİ GAMES</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const cfg = window.GIZLIBILGI_CONFIG || {};
+  const SERVER_URL = (cfg.SERVER_URL || "").trim();
+  const SERVER_KEY = (cfg.SERVER_KEY || "").trim();
+
+  let client = null;
+  let roomChannel = null;
+  let isServerReady = false;
+
+  // Popüler Kültür, Oyun, Spor & Türkiye Özel Havuzu (Wikipedia ile karışık çalışır)
+  const CURATED_EVENTS = [
+    { text: "Counter-Strike: Global Offensive (CS:GO) Steam'de çıkış yaptı.", year: 2012, category: "OYUN", wiki: "https://tr.wikipedia.org/wiki/Counter-Strike:_Global_Offensive" },
+    { text: "Riot Games'in taktiksel nişancı oyunu VALORANT resmi olarak yayınlandı.", year: 2020, category: "OYUN", wiki: "https://tr.wikipedia.org/wiki/Valorant" },
+    { text: "Beşiktaş Jimnastik Kulübü kuruluşunun 100. yılında Süper Lig şampiyonu oldu.", year: 2003, category: "SPOR", wiki: "https://tr.wikipedia.org/wiki/2002-03_S%C3%BCper_Lig" },
+    { text: "Steve Jobs ilk iPhone modelini tanıttı.", year: 2007, category: "TEKNOLOJİ", wiki: "https://tr.wikipedia.org/wiki/%C4%B0Phone_(1._nesil)" },
+    { text: "Kurtlar Vadisi dizisinin ilk bölümü televizyonda yayınlandı.", year: 2003, category: "DİZİ / TV", wiki: "https://tr.wikipedia.org/wiki/Kurtlar_Vadisi" },
+    { text: "Türkiye Milli Futbol Takımı, Euro 2008'de yarı finale yükseldi.", year: 2008, category: "SPOR", wiki: "https://tr.wikipedia.org/wiki/2008_Avrupa_Futbol_%C5%9Eampiyonas%C4%B1" },
+    { text: "Minecraft'ın ilk tam sürümü (1.0) resmi olarak yayınlandı.", year: 2011, category: "OYUN", wiki: "https://tr.wikipedia.org/wiki/Minecraft" },
+    { text: "YouTube platformu kuruldu ve ilk video yüklendi.", year: 2005, category: "TEKNOLOJİ", wiki: "https://tr.wikipedia.org/wiki/YouTube" },
+    { text: "PlayStation 2 oyun konsolu piyasaya sürüldü.", year: 2000, category: "OYUN", wiki: "https://tr.wikipedia.org/wiki/PlayStation_2" },
+    { text: "Grand Theft Auto: San Andreas piyasaya çıktı.", year: 2004, category: "OYUN", wiki: "https://tr.wikipedia.org/wiki/Grand_Theft_Auto:_San_Andreas" },
+    { text: "League of Legends resmi olarak çıkış yaptı.", year: 2009, category: "OYUN", wiki: "https://tr.wikipedia.org/wiki/League_of_Legends" },
+    { text: "Sertab Erener, 'Everyway That I Can' ile Eurovision Şarkı Yarışması'nı kazandı.", year: 2003, category: "MÜZİK", wiki: "https://tr.wikipedia.org/wiki/2003_Eurovision_%C5%9Eark%C4%B1_Yar%C4%B1%C5%9Fmas%C4%B1" },
+    { text: "Türkiye'de ilk özel televizyon kanalı Star 1 (Magic Box) yayına başladı.", year: 1990, category: "MEDYA", wiki: "https://tr.wikipedia.org/wiki/Star_TV" },
+    { text: "Facebook, Mark Zuckerberg tarafından Harvard Üniversitesi'nde kuruldu.", year: 2004, category: "TEKNOLOJİ", wiki: "https://tr.wikipedia.org/wiki/Facebook" },
+    { text: "Galatasaray, Arsenal'i penaltılarla yenerek UEFA Kupası'nı kazandı.", year: 2000, category: "SPOR", wiki: "https://tr.wikipedia.org/wiki/2000_UEFA_Kupas%C4%B1_finali" },
+    { text: "Metin2 Türkiye sunucuları oyunculara açıldı.", year: 2007, category: "OYUN", wiki: "https://tr.wikipedia.org/wiki/Metin2" },
+    { text: "Instagram uygulaması App Store'da yayınlandı.", year: 2010, category: "TEKNOLOJİ", wiki: "https://tr.wikipedia.org/wiki/Instagram" },
+    { text: "The Matrix filmi sinemalarda gösterime girdi.", year: 1999, category: "SİNEMA", wiki: "https://tr.wikipedia.org/wiki/Matrix_(film)" },
+    { text: "Yüzüklerin Efendisi: Yüzük Kardeşliği sinemalarda vizyona girdi.", year: 2001, category: "SİNEMA", wiki: "https://tr.wikipedia.org/wiki/Y%C3%BCz%C3%BCklerin_Efendisi:_Y%C3%BCz%C3%BCk_Karde%C5%9Fli%C4%9Fi" },
+    { text: "PlayStation 5 dünya genelinde satışa sunuldu.", year: 2020, category: "OYUN", wiki: "https://tr.wikipedia.org/wiki/PlayStation_5" },
+    { text: "Google arama motoru Larry Page ve Sergey Brin tarafından kuruldu.", year: 1998, category: "TEKNOLOJİ", wiki: "https://tr.wikipedia.org/wiki/Google" },
+    { text: "Discord sesli ve yazılı iletişim platformu kullanıma açıldı.", year: 2015, category: "TEKNOLOJİ", wiki: "https://tr.wikipedia.org/wiki/Discord" },
+    { text: "Türkiye Milli Basketbol Takımı (12 Dev Adam) Dünya İkincisi oldu.", year: 2010, category: "SPOR", wiki: "https://tr.wikipedia.org/wiki/2010_FIBA_D%C3%BCnya_Basketbol_%C5%9Eampiyonas%C4%B1" },
+    { text: "Grand Theft Auto V (GTA 5) ilk kez PS3 ve Xbox 360 için çıktı.", year: 2013, category: "OYUN", wiki: "https://tr.wikipedia.org/wiki/Grand_Theft_Auto_V" }
+  ];
+
+  function initServerConnection() {
+    const dot = document.getElementById("connDot");
+    const text = document.getElementById("connText");
+    if (!SERVER_URL || !SERVER_KEY || !window.supabase) {
+      isServerReady = false;
+      dot.className = "dot";
+      text.textContent = "YEREL MOD";
+      return;
+    }
+    try {
+      client = window.supabase.createClient(SERVER_URL, SERVER_KEY);
+      isServerReady = true;
+      dot.className = "dot online";
+      text.textContent = "SUNUCU HAZIR";
+    } catch (e) {
+      isServerReady = false;
+      dot.className = "dot";
+      text.textContent = "YEREL MOD";
+    }
+  }
+  initServerConnection();
+
+  function syncThemeButton() {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    document.getElementById("themeToggle").textContent = current === "dark" ? "TEMA: AÇIK" : "TEMA: KOYU";
+  }
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    const next = current === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("gizlibilgi_theme", next);
+    syncThemeButton();
+  }
+  syncThemeButton();
+
+  const myId = "p_" + Math.random().toString(36).substring(2, 9);
+  const usedLocalTexts = new Set();
+  let state = {
+    roomCode: "",
+    isHost: false,
+    playerName: "",
+    isReady: false,
+    players: {},
+    settings: { rounds: 5, duration: 35 },
+    currentRound: 1,
+    currentEvent: null,
+    timer: 35,
+    timerInterval: null,
+    guesses: {},
+    myLocked: false
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  function switchView(id) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  }
+
+  function syncRoomCodeToUrl(code) {
+    const url = new URL(window.location.href);
+    if (code) url.searchParams.set("oda", code.replace("#", ""));
+    else url.searchParams.delete("oda");
+    window.history.replaceState({}, "", url);
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const oda = new URLSearchParams(window.location.search).get("oda");
+    if (oda) {
+      document.getElementById("joinCodeInput").value = "#" + oda.replace("#", "").toUpperCase();
+      showToast(`Davet bağlantısı algılandı: #${oda.toUpperCase()}`);
+    }
+    // Enter ile tahmin kilitleme
+    document.getElementById("guessInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !state.myLocked) {
+        e.preventDefault();
+        lockMyGuess();
+      }
+    });
+  });
+
+  function generateRoomCode() {
+    const nums = Math.floor(100 + Math.random() * 900);
+    const char = "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)];
+    return `#${nums}${char}`;
+  }
+
+  function getValidPlayerName() {
+    const v = document.getElementById("playerNameInput").value.trim();
+    if (!v) {
+      const rnd = "Avci_" + Math.floor(100 + Math.random() * 900);
+      document.getElementById("playerNameInput").value = rnd;
+      return rnd;
+    }
+    return v;
+  }
+
+  function createRoom() {
+    state.playerName = getValidPlayerName();
+    state.roomCode = generateRoomCode();
+    state.isHost = true;
+    state.isReady = true;
+    syncRoomCodeToUrl(state.roomCode);
+    connectRoom();
+  }
+
+  function joinRoom() {
+    state.playerName = getValidPlayerName();
+    let code = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+    if (!code) return showToast("Lütfen geçerli bir oda kodu girin.");
+    if (!code.startsWith("#")) code = "#" + code;
+    state.roomCode = code;
+    state.isHost = false;
+    state.isReady = false;
+    syncRoomCodeToUrl(state.roomCode);
+    connectRoom();
+  }
+
+  function connectRoom() {
+    if (roomChannel && client) client.removeChannel(roomChannel);
+    state.players = {
+      [myId]: { id: myId, name: state.playerName, isHost: state.isHost, isReady: state.isReady, score: 0 }
+    };
+    document.getElementById("lobbyRoomCode").textContent = state.roomCode;
+    setupPermissions();
+    renderLobby();
+    switchView("view-lobby");
+
+    if (!isServerReady) return showToast("Yerel modda oda açıldı.");
+
+    roomChannel = client.channel("yil-avcisi-" + state.roomCode.replace("#", ""), {
+      config: { presence: { key: myId } }
+    });
+
+    roomChannel.on("presence", { event: "sync" }, () => {
+      const ps = roomChannel.presenceState();
+      const next = {};
+      Object.keys(ps).forEach(k => {
+        const d = ps[k][0];
+        if (d) next[d.id] = { ...d, score: state.players[d.id]?.score || 0 };
+      });
+      state.players = next;
+      renderLobby();
+    });
+
+    roomChannel.on("broadcast", { event: "settings_update" }, ({ payload }) => {
+      state.settings = payload;
+      document.getElementById("settingRounds").value = payload.rounds;
+      document.getElementById("settingDuration").value = payload.duration;
+    });
+
+    roomChannel.on("broadcast", { event: "round_start" }, ({ payload }) => startRoundClient(payload));
+    roomChannel.on("broadcast", { event: "guess_lock" }, ({ payload }) => {
+      state.guesses[payload.playerId] = { value: payload.value, locked: true };
+      renderLockStrip();
+      checkAllLocked();
+    });
+    roomChannel.on("broadcast", { event: "show_result" }, ({ payload }) => {
+      state.players = payload.players;
+      state.guesses = payload.guesses;
+      showResultScreen();
+    });
+    roomChannel.on("broadcast", { event: "match_end" }, ({ payload }) => {
+      state.players = payload.players;
+      showFinalPodium();
+    });
+    roomChannel.on("broadcast", { event: "back_to_lobby" }, () => switchView("view-lobby"));
+
+    roomChannel.subscribe(async (status) => {
+      if (status === "SUBSCRIBED") {
+        await trackPresence();
+        showToast(`${state.roomCode} odasına bağlanıldı!`);
+      }
+    });
+  }
+
+  async function trackPresence() {
+    if (!roomChannel || !isServerReady) return;
+    await roomChannel.track({ id: myId, name: state.playerName, isHost: state.isHost, isReady: state.isReady });
+  }
+
+  function send(event, payload) {
+    if (roomChannel && isServerReady) roomChannel.send({ type: "broadcast", event, payload });
+  }
+
+  function setupPermissions() {
+    document.getElementById("startMatchBtn").style.display = state.isHost ? "inline-flex" : "none";
+    document.getElementById("readyBtn").style.display = state.isHost ? "none" : "inline-flex";
+    document.getElementById("settingRounds").disabled = !state.isHost;
+    document.getElementById("settingDuration").disabled = !state.isHost;
+    document.getElementById("settingsRoleTag").textContent = state.isHost ? "SEN KURUCUSUN" : "SADECE İZLEME";
+  }
+
+  function hostSyncSettings() {
+    if (!state.isHost) return;
+    state.settings.rounds = parseInt(document.getElementById("settingRounds").value, 10);
+    state.settings.duration = parseInt(document.getElementById("settingDuration").value, 10);
+    send("settings_update", state.settings);
+  }
+
+  async function toggleReady() {
+    state.isReady = !state.isReady;
+    document.getElementById("readyBtn").textContent = state.isReady ? "HAZIR ✔" : "HAZIRIM";
+    if (state.players[myId]) state.players[myId].isReady = state.isReady;
+    renderLobby();
+    await trackPresence();
+  }
+
+  function renderLobby() {
+    const arr = Object.values(state.players);
+    document.getElementById("playerCount").textContent = arr.length;
+    const allReady = arr.length > 0 && arr.every(p => p.isHost || p.isReady);
+    if (state.isHost) document.getElementById("startMatchBtn").disabled = !allReady;
+    document.getElementById("readySummaryTag").textContent = allReady ? "HERKES HAZIR" : "BEKLENİYOR";
+
+    document.getElementById("lobbyPlayerList").innerHTML = arr.map(p => `
+      <div class="player-row">
+        <span>${escapeHtml(p.name)} ${p.id === myId ? "(Sen)" : ""} ${p.isHost ? '<span class="badge host">KURUCU</span>' : ''}</span>
+        <span class="badge ${p.isReady ? 'ready' : ''}">${p.isReady ? 'HAZIR' : 'BEKLİYOR'}</span>
+      </div>
+    `).join("");
+  }
+
+  function copyRoomLink() {
+    const url = new URL(window.location.href);
+    url.searchParams.set("oda", state.roomCode.replace("#", ""));
+    navigator.clipboard.writeText(url.toString());
+    showToast("Davet linki kopyalandı!");
+  }
+
+  function leaveRoom() {
+    clearInterval(state.timerInterval);
+    syncRoomCodeToUrl("");
+    if (roomChannel && client) client.removeChannel(roomChannel);
+    switchView("view-home");
+  }
+
+  function pickLocalEvent() {
+    let available = CURATED_EVENTS.filter(e => !usedLocalTexts.has(e.text));
+    if (available.length === 0) {
+      usedLocalTexts.clear();
+      available = CURATED_EVENTS;
+    }
+    const chosen = available[Math.floor(Math.random() * available.length)];
+    usedLocalTexts.add(chosen.text);
+    return {
+      text: chosen.text,
+      year: chosen.year,
+      category: chosen.category,
+      source: "ÖZEL HAVUZ",
+      dateMeta: "POPÜLER KÜLTÜR / SPOR / OYUN",
+      wikiUrl: chosen.wiki
+    };
+  }
+
+  async function fetchWikiEvent() {
+    const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, "0");
+    const day = String(Math.floor(Math.random() * 28) + 1).padStart(2, "0");
+    const res = await fetch(`https://tr.wikipedia.org/api/rest_v1/feed/onthisday/events/${month}/${day}`);
+    if (!res.ok) throw new Error("Wikipedia API erişilemedi");
+    const data = await res.json();
+    const filtered = (data.events || []).filter(e =>
+      typeof e.year === "number" && e.year >= 1950 && e.year <= 2025 && e.text && e.text.length >= 25
+    );
+    if (filtered.length === 0) throw new Error("Uygun olay bulunamadı");
+    const picked = filtered[Math.floor(Math.random() * filtered.length)];
+    // Olay metninde yıl geçiyorsa sansürle
+    const cleanText = picked.text.replace(new RegExp(String(picked.year), "g"), "____");
+    const firstPage = picked.pages && picked.pages[0];
+    const wikiUrl = firstPage?.content_urls?.desktop?.page
+      || `https://tr.wikipedia.org/w/index.php?search=${encodeURIComponent(picked.text.slice(0, 60))}`;
+    return {
+      text: cleanText,
+      year: picked.year,
+      category: "TARİHİ OLAY",
+      source: "WİKİPEDİA",
+      dateMeta: `${day}.${month}.____`,
+      wikiUrl
+    };
+  }
+
+  async function getNextMixedEvent() {
+    const tryWiki = Math.random() < 0.5;
+    if (tryWiki) {
+      try {
+        return await fetchWikiEvent();
+      } catch (e) {
+        return pickLocalEvent();
+      }
+    }
+    return pickLocalEvent();
+  }
+
+  async function hostStartMatch() {
+    if (!state.isHost) return;
+    state.currentRound = 1;
+    usedLocalTexts.clear();
+    Object.values(state.players).forEach(p => p.score = 0);
+    await launchRoundAsHost();
+  }
+
+  async function launchRoundAsHost() {
+    showToast("Yeni olay getiriliyor...");
+    const ev = await getNextMixedEvent();
+    const payload = {
+      round: state.currentRound,
+      totalRounds: state.settings.rounds,
+      duration: state.settings.duration,
+      event: ev,
+      players: state.players
+    };
+    startRoundClient(payload);
+    send("round_start", payload);
+  }
+
+  function startRoundClient(payload) {
+    clearInterval(state.timerInterval);
+    state.currentRound = payload.round;
+    state.settings.rounds = payload.totalRounds;
+    state.settings.duration = payload.duration;
+    state.currentEvent = payload.event;
+    state.players = payload.players;
+    state.timer = payload.duration;
+    state.guesses = {};
+    state.myLocked = false;
+
+    document.getElementById("hudRound").textContent = `${state.currentRound} / ${state.settings.rounds}`;
+    document.getElementById("hudTimer").textContent = state.timer;
+    document.getElementById("hudScore").textContent = state.players[myId]?.score || 0;
+    document.getElementById("eventCategory").textContent = payload.event.category;
+    document.getElementById("eventSourceBadge").textContent = payload.event.source;
+    document.getElementById("eventText").textContent = payload.event.text;
+    document.getElementById("eventDateMeta").textContent = payload.event.dateMeta || "TARİH KAYDI";
+
+    const inp = document.getElementById("guessInput");
+    inp.value = "";
+    inp.disabled = false;
+    setTimeout(() => inp.focus(), 120);
+    const btn = document.getElementById("lockGuessBtn");
+    btn.disabled = false;
+    btn.textContent = "🔒 TAHMİNİ KİLİTLE";
+
+    renderLockStrip();
+    switchView("view-game");
+    startCountdown();
+  }
+
+  function startCountdown() {
+    clearInterval(state.timerInterval);
+    const total = state.settings.duration;
+    const fill = document.getElementById("timerBarFill");
+    fill.style.width = "100%";
+    fill.className = "timer-bar-fill";
+
+    state.timerInterval = setInterval(() => {
+      state.timer--;
+      const cur = Math.max(0, state.timer);
+      document.getElementById("hudTimer").textContent = cur;
+      const pct = (cur / total) * 100;
+      fill.style.width = `${pct}%`;
+      if (pct <= 25) fill.className = "timer-bar-fill danger";
+      else if (pct <= 50) fill.className = "timer-bar-fill warn";
+
+      if (cur <= 0) {
+        clearInterval(state.timerInterval);
+        if (!state.myLocked) lockMyGuess();
+        if (state.isHost) setTimeout(hostFinalizeRound, 400);
+      }
+    }, 1000);
+  }
+
+  function lockMyGuess() {
+    if (state.myLocked) return;
+    const raw = parseInt(document.getElementById("guessInput").value, 10);
+    const safeVal = isNaN(raw) || raw < 1000 || raw > 2026 ? 2000 : raw;
+    state.myLocked = true;
+    state.guesses[myId] = { value: safeVal, locked: true };
+
+    document.getElementById("guessInput").disabled = true;
+    const btn = document.getElementById("lockGuessBtn");
+    btn.disabled = true;
+    btn.textContent = "✔ TAHMİN KİLİTLENDİ";
+
+    const panel = document.getElementById("guessPanel");
+    panel.classList.remove("locked-anim");
+    void panel.offsetWidth;
+    panel.classList.add("locked-anim");
+
+    renderLockStrip();
+    send("guess_lock", { playerId: myId, value: safeVal });
+    checkAllLocked();
+  }
+
+  function renderLockStrip() {
+    const arr = Object.values(state.players);
+    document.getElementById("lockStatusStrip").innerHTML = `<span class="hud-label">DURUM:</span>` + arr.map(p => {
+      const locked = state.guesses[p.id]?.locked;
+      return `<span class="badge ${locked ? 'locked' : ''}">${escapeHtml(p.name)} ${locked ? '✔' : '...'}</span>`;
+    }).join("");
+  }
+
+  function checkAllLocked() {
+    const arr = Object.values(state.players);
+    const allLocked = arr.every(p => state.guesses[p.id]?.locked);
+    if (allLocked && state.isHost && document.getElementById("view-game").classList.contains("active")) {
+      hostFinalizeRound();
+    }
+  }
+
+  function calcYearScore(guess, real) {
+    const diff = Math.abs(guess - real);
+    if (diff === 0) return 1000;
+    return Math.max(0, Math.round(1000 - diff * 40));
+  }
+
+  function hostFinalizeRound() {
+    clearInterval(state.timerInterval);
+    const real = state.currentEvent.year;
+    Object.values(state.players).forEach(p => {
+      const g = state.guesses[p.id]?.value;
+      if (g !== undefined && g > 0) {
+        const pts = calcYearScore(g, real);
+        state.players[p.id].score = (state.players[p.id].score || 0) + pts;
+        state.guesses[p.id].pts = pts;
+      } else {
+        state.guesses[p.id] = { value: 0, locked: true, pts: 0 };
+      }
+    });
+    send("show_result", { players: state.players, guesses: state.guesses });
+    showResultScreen();
+  }
+
+  function showResultScreen() {
+    clearInterval(state.timerInterval);
+    const real = state.currentEvent.year;
+    document.getElementById("realYearText").textContent = real;
+    document.getElementById("resultEventText").textContent = state.currentEvent.text;
+    document.getElementById("wikiSourceLink").href = state.currentEvent.wikiUrl;
+
+    const nextBtn = document.getElementById("nextRoundBtn");
+    if (state.isHost) {
+      nextBtn.style.display = "inline-flex";
+      nextBtn.textContent = state.currentRound >= state.settings.rounds ? "PODYUMU GÖSTER →" : "SONRAKİ OLAY →";
+    } else {
+      nextBtn.style.display = "none";
+    }
+
+    const body = document.getElementById("resultTableBody");
+    body.innerHTML = Object.values(state.players).map(p => {
+      const g = state.guesses[p.id]?.value || 0;
+      const diff = Math.abs(g - real);
+      const pts = state.guesses[p.id]?.pts ?? calcYearScore(g, real);
+      return `
+        <tr>
+          <td style="font-weight:800;">${escapeHtml(p.name)}</td>
+          <td class="mono">${g}</td>
+          <td class="mono">${diff === 0 ? "TAM İSABET" : diff + " YIL"}</td>
+          <td class="mono" style="color:var(--accent); font-weight:800;">+${pts}</td>
+          <td class="mono" style="font-weight:800;">${p.score || 0}</td>
+        </tr>
+      `;
+    }).join("");
+
+    switchView("view-result");
+  }
+
+  async function hostNextRound() {
+    if (!state.isHost) return;
+    if (state.currentRound >= state.settings.rounds) {
+      send("match_end", { players: state.players });
+      showFinalPodium();
+    } else {
+      state.currentRound++;
+      await launchRoundAsHost();
+    }
+  }
+
+  function showFinalPodium() {
+    const sorted = Object.values(state.players).sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 3);
+    const medals = ["1. ŞAMPİYON", "2. İKİNCİ", "3. ÜÇÜNCÜ"];
+    document.getElementById("finalPodium").innerHTML = sorted.map((p, idx) => `
+      <div class="podium-pillar rank-${idx + 1}">
+        <span class="medal-tag">${medals[idx]}</span>
+        <div style="font-size:20px; font-weight:900;">${escapeHtml(p.name)}</div>
+        <div class="podium-score">${p.score || 0} P</div>
+      </div>
+    `).join("");
+    switchView("view-final");
+  }
+
+  function returnToLobby() {
+    if (state.isHost) send("back_to_lobby", {});
+    switchView("view-lobby");
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+</script>
+</body>
+</html>
