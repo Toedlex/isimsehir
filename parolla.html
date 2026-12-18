@@ -85,12 +85,6 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes popIn {
-      0% { transform: scale(0.95); }
-      50% { transform: scale(1.04); }
-      100% { transform: scale(1); }
-    }
-
     .mono { font-family: 'JetBrains Mono', monospace; }
     .container { width: 100%; max-width: 1020px; margin: 0 auto; }
 
@@ -162,7 +156,7 @@
     button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0px 0px 0px var(--border); }
     button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
     button.primary { background: var(--accent); color: var(--accent-fg); }
-    button.warning { background: var(--warning); color: #0E0E0E; }
+    button.warning { background: var(--warning); color: #2C1810; }
     button.danger { background: var(--danger); color: #FFF; }
     button.success { background: var(--success); color: #0E0E0E; }
 
@@ -252,7 +246,7 @@
     }
     .letter-node.correct { background: var(--success); color: #0E0E0E; }
     .letter-node.wrong { background: var(--danger); color: #FFFFFF; }
-    .letter-node.pass { background: var(--warning); color: #0E0E0E; }
+    .letter-node.pass { background: var(--warning); color: #2C1810; }
 
     /* HUD */
     .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
@@ -341,7 +335,7 @@
     }
     .badge.ok { background: var(--success); color: #0E0E0E; }
     .badge.no { background: var(--danger); color: #FFF; }
-    .badge.pass { background: var(--warning); color: #0E0E0E; }
+    .badge.pass { background: var(--warning); color: #2C1810; }
 
     .toast {
       position: fixed;
@@ -373,7 +367,7 @@
     <div class="header-controls">
       <div class="status-pill">
         <span class="dot" id="poolDot"></span>
-        <span id="poolText">HAVUZ YÜKLENİYOR...</span>
+        <span id="poolText">HAZIRLANIYOR...</span>
       </div>
       <button id="themeToggle" onclick="toggleTheme()">TEMA: KOYU</button>
     </div>
@@ -412,15 +406,19 @@
 
       <div class="card">
         <div class="card-header">
-          <span class="card-title">VERİ KAYNAĞI</span>
-          <span class="step-tag">TDK JSON</span>
+          <span class="card-title">NASIL OYNANIR?</span>
+          <span class="step-tag">KURALLAR</span>
         </div>
-        <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.55; margin-bottom: 12px;">
-          Bu sayfa otomatik olarak aynı klasördeki <strong><code>parolla-data.json</code></strong> dosyasını okur.
-          Dosya henüz eklenmediyse gömülü yedek kelime havuzuyla anında oynayabilirsin.
-        </p>
-        <div class="mono" style="font-size: 12px; padding: 10px; background: var(--surface-alt); border: 1.5px solid var(--border);" id="poolInfoBox">
-          Havuz durumu kontrol ediliyor...
+        <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; color: var(--text-muted); line-height: 1.5;">
+          <div style="padding: 10px 12px; background: var(--surface-alt); border: 1.5px solid var(--border);">
+            <strong style="color: var(--text);">1. Harf Çarkı:</strong> A'dan Z'ye 27 harfin her biri için verilen tanıma uygun kelimeyi bul.
+          </div>
+          <div style="padding: 10px 12px; background: var(--surface-alt); border: 1.5px solid var(--border);">
+            <strong style="color: var(--text);">2. Pas Hakkı:</strong> Emin olmadığın harfi <span class="badge pass">PAS GEÇ</span> ile sona bırak, tur bitmeden geri dön.
+          </div>
+          <div style="padding: 10px 12px; background: var(--surface-alt); border: 1.5px solid var(--border);">
+            <strong style="color: var(--text);">3. Hızlı Kontrol:</strong> Cevabı yazıp <span class="mono" style="font-weight:800; color:var(--text);">ENTER</span>'a basarak anında sonraki harfe geçebilirsin.
+          </div>
         </div>
       </div>
     </div>
@@ -522,7 +520,6 @@
 <script>
   const ALPHABET = ["A","B","C","Ç","D","E","F","G","H","I","İ","K","L","M","N","O","Ö","P","R","S","Ş","T","U","Ü","V","Y","Z"];
 
-  // parolla-data.json henüz yoksa devreye giren yedek havuz
   const FALLBACK_POOL = {
     "A": [{ word: "ABAJUR", def: "Işığı bir yere toplamak için kullanılan, genellikle koni biçiminde lamba siperi." }],
     "B": [{ word: "BAVUL", def: "Yolculukta eşya koymaya yarayan, genellikle dikdörtgen biçiminde büyük çanta." }],
@@ -534,8 +531,8 @@
     "G": [{ word: "GÖZLÜK", def: "Gözleri korumak veya görme bozukluklarını düzeltmek için takılan camlı çerçeve." }],
     "H": [{ word: "HAVLU", def: "Islaklığı kurulamak için kullanılan dokuma bez." }],
     "I": [{ word: "IZGARA", def: "Üzerinde et, balık veya sebze pişirilen telli araç." }],
-    "İ": [{ word: "İSPENÇ", def: "Küçük boylu, süs olarak beslenen bir tür tavuk." }, { word: "İSKEMLE", def: "Arkalıksız, tek kişilik oturma eşyası." }],
-    "K": [{ word: "KİLİP", def: "Kısa film." }, { word: "KALEM", def: "Yazma, çizme gibi işlerde kullanılan araç." }],
+    "İ": [{ word: "İSKEMLE", def: "Arkalıksız, tek kişilik oturma eşyası." }],
+    "K": [{ word: "KALEM", def: "Yazma, çizme gibi işlerde kullanılan araç." }],
     "L": [{ word: "LAMBA", def: "Elektrik, gaz veya yağ ile aydınlatma sağlayan araç." }],
     "M": [{ word: "MAKAS", def: "Kumaş, kağıt vb. kesmeye yarayan, birbirine eklenmiş iki keskin ağızlı araç." }],
     "N": [{ word: "NALIN", def: "Özellikle hamamlarda giyilen, altı tahtadan ve yüksekçe ayak giysisi." }],
@@ -563,6 +560,7 @@
     const current = document.documentElement.getAttribute("data-theme") || "light";
     document.getElementById("themeToggle").textContent = current === "dark" ? "TEMA: AÇIK" : "TEMA: KOYU";
   }
+
   function toggleTheme() {
     const current = document.documentElement.getAttribute("data-theme") || "light";
     const next = current === "dark" ? "light" : "dark";
@@ -596,7 +594,6 @@
   async function loadWordPool() {
     const dot = document.getElementById("poolDot");
     const text = document.getElementById("poolText");
-    const info = document.getElementById("poolInfoBox");
     try {
       const res = await fetch("./parolla-data.json");
       if (!res.ok) throw new Error("Dosya bulunamadı");
@@ -606,15 +603,13 @@
       if (total > 20) {
         WORD_POOL = data;
         dot.className = "dot online";
-        text.textContent = `TDK HAVUZU: ${total} KELİME`;
-        info.textContent = `parolla-data.json yüklendi! Toplam ${total} temizlenmiş kelime hazır.`;
+        text.textContent = `${total} KELİME HAZIR`;
         return;
       }
       throw new Error("Yetersiz veri");
     } catch (e) {
       dot.className = "dot";
       text.textContent = "YEDEK HAVUZ AKTİF";
-      info.textContent = "parolla-data.json bulunamadı. Şimdilik gömülü 27 harflik yedek havuz aktif.";
     }
   }
   loadWordPool();
@@ -637,7 +632,7 @@
         letter,
         word: normalizeTr(picked.word),
         def: picked.def,
-        status: "pending", // pending | pass | correct | wrong
+        status: "pending",
         userAnswer: ""
       };
     });
