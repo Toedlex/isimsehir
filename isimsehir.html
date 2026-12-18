@@ -485,10 +485,10 @@
 
     <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
       <span class="mono" style="font-size: 12px; color: var(--text-muted);">
-        odadaki diğer oyunculara elinin bittiğini bildirir:
+        Süreyi etkilemez; odadaki diğer oyunculara elinin bittiğini bildirir:
       </span>
       <button class="primary" id="finishEarlyBtn" style="padding: 13px 24px; font-size: 14px;" onclick="triggerElimBitti()">
-        CEVAPLARIMI KAYDET
+        ✔ ELİM BİTTİ BİLDİR
       </button>
     </div>
   </section>
@@ -560,7 +560,7 @@
       realtimeClient = window.supabase.createClient(SERVER_URL, SERVER_ANON_KEY);
       isServerReady = true;
       dot.className = "dot online";
-      text.textContent = "CANLI ODA";
+      text.textContent = "SUNUCU HAZIR";
     } catch (e) {
       console.error("Bağlantı hatası:", e);
       isServerReady = false;
@@ -650,7 +650,20 @@
     if (!box) return;
     const locked = isMatchInProgress();
     box.classList.toggle("locked", locked);
+    box.title = locked
+      ? "Oyun devam ederken ARAM modu değiştirilemez"
+      : "ARAM Modunu Aç / Kapat";
   }
+function toggleAramMode() {
+    if (isMatchInProgress()) {
+      showToast("Oyun devam ederken ARAM modu değiştirilemez!");
+      return;
+    }
+  function toggleAramMode() {
+    if (isMatchInProgress()) {
+      showToast("Oyun devam ederken ARAM modu değiştirilemez!");
+      return;
+    }
 
     if (state.roomCode && !state.isHost) {
       showToast("Oyun modunu sadece oda kurucusu değiştirebilir.");
