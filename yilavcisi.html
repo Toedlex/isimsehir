@@ -182,6 +182,12 @@
       100% { transform: scale(1); }
     }
 
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
     .view { display: none; }
     .view.active { display: block; animation: fadeSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
 
@@ -253,6 +259,20 @@
       background: var(--bg);
       font-weight: 700;
     }
+    .player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+    }
+    .player-dot {
+      width: 11px;
+      height: 11px;
+      border: 1.5px solid var(--border);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
     .badge {
       font-family: 'JetBrains Mono', monospace;
       font-size: 10.5px;
@@ -353,6 +373,7 @@
       padding: 20px;
     }
     .guess-panel.locked-anim { animation: lockPop 0.22s ease; }
+    .guess-panel.error-shake { animation: shakeX 0.28s ease; }
 
     .year-input-wrap { display: flex; align-items: center; gap: 0; margin-bottom: 6px; }
     .year-prefix {
@@ -374,10 +395,10 @@
     }
     .hint-text { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-muted); margin-bottom: 8px; }
 
-    .table-wrap { overflow-x: auto; border: 2px solid var(--border); background: var(--surface); box-shadow: var(--shadow); margin: 18px 0; }
+    .table-wrap { overflow-x: auto; border: 2px solid var(--border); background: var(--surface); box-shadow: var(--shadow); margin: 18px 0; text-align: left; }
     table { width: 100%; border-collapse: collapse; }
-    th, td { border: 1.5px solid var(--border); padding: 11px 14px; text-align: left; }
-    th { background: var(--surface-alt); font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; }
+    th, td { border: 1.5px solid var(--border); padding: 11px 14px; text-align: left; font-size: 13.5px; }
+    th { background: var(--surface-alt); font-family: 'JetBrains Mono', monospace; font-size: 11.5px; text-transform: uppercase; }
 
     .podium-stage { display: flex; align-items: flex-end; justify-content: center; gap: 14px; margin: 28px 0; flex-wrap: wrap; }
     .podium-pillar {
@@ -558,14 +579,14 @@
 
         <div class="guess-panel" id="guessPanel">
           <div>
-            <label class="hud-label" style="display:block; margin-bottom:8px;">TAHMİN ETTİĞİN YIL</label>
+            <label class="hud-label" style="display:block; margin-bottom:8px;">TAHMİN ETTİĞİN YIL (4 BASAMAK)</label>
             <div class="year-input-wrap">
               <span class="year-prefix">YIL</span>
-              <input type="number" min="1800" max="2026" id="guessInput" class="year-input" placeholder="2008" />
+              <input type="text" inputmode="numeric" maxlength="4" id="guessInput" class="year-input" placeholder="2008" />
             </div>
-            <div class="hint-text">Hızlı kilitlemek için <strong>ENTER</strong> tuşuna bas.</div>
+            <div class="hint-text">4 basamaklı yıl gir (1000–2026) ve <strong>ENTER</strong> tuşuna bas.</div>
           </div>
-          <button id="lockGuessBtn" class="primary" style="width:100%; padding:14px; font-size:14px;" onclick="lockMyGuess()">
+          <button id="lockGuessBtn" class="primary" style="width:100%; padding:14px; font-size:14px;" onclick="lockMyGuess(false)">
             🔒 TAHMİNİ KİLİTLE
           </button>
         </div>
@@ -611,7 +632,27 @@
       <span class="brand-badge">YIL // AVCISI</span>
       <h2 style="font-size: 30px; font-weight: 900; margin-top: 10px;">ŞAMPİYONLUK PODYUMU</h2>
       <div class="podium-stage" id="finalPodium"></div>
-      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+
+      <div style="text-align:left; margin-top: 28px;">
+        <h3 style="font-size:14px; font-weight:900; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px;">MAÇ ÖZETİ — GİRİLEN VE GERÇEK YILLAR</h3>
+        <div class="table-wrap" style="margin-top:0;">
+          <table>
+            <thead>
+              <tr>
+                <th>TUR</th>
+                <th>OLAY</th>
+                <th>GERÇEK YIL</th>
+                <th>OYUNCU</th>
+                <th>TAHMİN</th>
+                <th>PUAN</th>
+              </tr>
+            </thead>
+            <tbody id="finalSummaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:20px;">
         <button class="primary" onclick="returnToLobby()">LOBİYE DÖN</button>
         <a href="./" class="btn-link">← GİZLİBİLGİ GAMES</a>
       </div>
@@ -630,7 +671,37 @@
   let roomChannel = null;
   let isServerReady = false;
 
-  // Popüler Kültür, Oyun, Spor & Türkiye Özel Havuzu (Wikipedia ile karışık çalışır)
+  // Oyunculara sabit, ayırt edici renk atama
+  const PLAYER_PALETTE = [
+    "#0D9488", // Teal
+    "#E11D48", // Rose Red
+    "#2563EB", // Royal Blue
+    "#D97706", // Amber
+    "#7C3AED", // Violet
+    "#16A34A", // Green
+    "#EA580C", // Orange
+    "#DB2777"  // Pink
+  ];
+
+  function getPlayerColor(id) {
+    let hash = 0;
+    const str = String(id || "");
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+    }
+    return PLAYER_PALETTE[hash % PLAYER_PALETTE.length];
+  }
+
+  function renderPlayerChip(p) {
+    const color = getPlayerColor(p.id);
+    return `
+      <span class="player-chip" style="color:${color};">
+        <span class="player-dot" style="background:${color};"></span>
+        <span>${escapeHtml(p.name)}</span>
+      </span>
+    `;
+  }
+
   const CURATED_EVENTS = [
     { text: "Counter-Strike: Global Offensive (CS:GO) Steam'de çıkış yaptı.", year: 2012, category: "OYUN", wiki: "https://tr.wikipedia.org/wiki/Counter-Strike:_Global_Offensive" },
     { text: "Riot Games'in taktiksel nişancı oyunu VALORANT resmi olarak yayınlandı.", year: 2020, category: "OYUN", wiki: "https://tr.wikipedia.org/wiki/Valorant" },
@@ -707,6 +778,7 @@
     timer: 35,
     timerInterval: null,
     guesses: {},
+    matchHistory: [],
     myLocked: false
   };
 
@@ -735,11 +807,16 @@
       document.getElementById("joinCodeInput").value = "#" + oda.replace("#", "").toUpperCase();
       showToast(`Davet bağlantısı algılandı: #${oda.toUpperCase()}`);
     }
+    const guessInput = document.getElementById("guessInput");
+    // Sadece rakam girişine izin ver
+    guessInput.addEventListener("input", () => {
+      guessInput.value = guessInput.value.replace(/\D/g, "").slice(0, 4);
+    });
     // Enter ile tahmin kilitleme
-    document.getElementById("guessInput").addEventListener("keydown", (e) => {
+    guessInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !state.myLocked) {
         e.preventDefault();
-        lockMyGuess();
+        lockMyGuess(false);
       }
     });
   });
@@ -823,10 +900,12 @@
     roomChannel.on("broadcast", { event: "show_result" }, ({ payload }) => {
       state.players = payload.players;
       state.guesses = payload.guesses;
+      if (payload.matchHistory) state.matchHistory = payload.matchHistory;
       showResultScreen();
     });
     roomChannel.on("broadcast", { event: "match_end" }, ({ payload }) => {
       state.players = payload.players;
+      if (payload.matchHistory) state.matchHistory = payload.matchHistory;
       showFinalPodium();
     });
     roomChannel.on("broadcast", { event: "back_to_lobby" }, () => switchView("view-lobby"));
@@ -880,7 +959,7 @@
 
     document.getElementById("lobbyPlayerList").innerHTML = arr.map(p => `
       <div class="player-row">
-        <span>${escapeHtml(p.name)} ${p.id === myId ? "(Sen)" : ""} ${p.isHost ? '<span class="badge host">KURUCU</span>' : ''}</span>
+        <span>${renderPlayerChip(p)} ${p.id === myId ? '<span style="font-size:11px; color:var(--text-muted); margin-left:4px;">(Sen)</span>' : ""} ${p.isHost ? '<span class="badge host" style="margin-left:6px;">KURUCU</span>' : ''}</span>
         <span class="badge ${p.isReady ? 'ready' : ''}">${p.isReady ? 'HAZIR' : 'BEKLİYOR'}</span>
       </div>
     `).join("");
@@ -929,7 +1008,6 @@
     );
     if (filtered.length === 0) throw new Error("Uygun olay bulunamadı");
     const picked = filtered[Math.floor(Math.random() * filtered.length)];
-    // Olay metninde yıl geçiyorsa sansürle
     const cleanText = picked.text.replace(new RegExp(String(picked.year), "g"), "____");
     const firstPage = picked.pages && picked.pages[0];
     const wikiUrl = firstPage?.content_urls?.desktop?.page
@@ -959,6 +1037,7 @@
   async function hostStartMatch() {
     if (!state.isHost) return;
     state.currentRound = 1;
+    state.matchHistory = [];
     usedLocalTexts.clear();
     Object.values(state.players).forEach(p => p.score = 0);
     await launchRoundAsHost();
@@ -972,7 +1051,8 @@
       totalRounds: state.settings.rounds,
       duration: state.settings.duration,
       event: ev,
-      players: state.players
+      players: state.players,
+      matchHistory: state.matchHistory
     };
     startRoundClient(payload);
     send("round_start", payload);
@@ -985,6 +1065,7 @@
     state.settings.duration = payload.duration;
     state.currentEvent = payload.event;
     state.players = payload.players;
+    if (payload.matchHistory) state.matchHistory = payload.matchHistory;
     state.timer = payload.duration;
     state.guesses = {};
     state.myLocked = false;
@@ -1028,25 +1109,40 @@
 
       if (cur <= 0) {
         clearInterval(state.timerInterval);
-        if (!state.myLocked) lockMyGuess();
+        if (!state.myLocked) lockMyGuess(true);
         if (state.isHost) setTimeout(hostFinalizeRound, 400);
       }
     }, 1000);
   }
 
-  function lockMyGuess() {
+  function lockMyGuess(isTimeout = false) {
     if (state.myLocked) return;
-    const raw = parseInt(document.getElementById("guessInput").value, 10);
-    const safeVal = isNaN(raw) || raw < 1000 || raw > 2026 ? 2000 : raw;
+    const inp = document.getElementById("guessInput");
+    const panel = document.getElementById("guessPanel");
+    const rawStr = inp.value.trim();
+    const isFourDigits = /^\d{4}$/.test(rawStr);
+    const parsedYear = parseInt(rawStr, 10);
+    const isValid = isFourDigits && parsedYear >= 1000 && parsedYear <= 2026;
+
+    // Kullanıcı kendi bastıysa 4 basamaklı geçerli yıl zorunlu
+    if (!isTimeout && !isValid) {
+      panel.classList.remove("error-shake");
+      void panel.offsetWidth;
+      panel.classList.add("error-shake");
+      showToast("Lütfen 1000 ile 2026 arasında 4 basamaklı bir yıl gir!");
+      inp.focus();
+      return;
+    }
+
+    const safeVal = isValid ? parsedYear : 0; // Süre biterse boş/geçersiz -> 0 (Cevap Yok)
     state.myLocked = true;
     state.guesses[myId] = { value: safeVal, locked: true };
 
-    document.getElementById("guessInput").disabled = true;
+    inp.disabled = true;
     const btn = document.getElementById("lockGuessBtn");
     btn.disabled = true;
-    btn.textContent = "✔ TAHMİN KİLİTLENDİ";
+    btn.textContent = isValid ? "✔ TAHMİN KİLİTLENDİ" : "⏰ SÜRE DOLDU (CEVAP YOK)";
 
-    const panel = document.getElementById("guessPanel");
     panel.classList.remove("locked-anim");
     void panel.offsetWidth;
     panel.classList.add("locked-anim");
@@ -1060,7 +1156,8 @@
     const arr = Object.values(state.players);
     document.getElementById("lockStatusStrip").innerHTML = `<span class="hud-label">DURUM:</span>` + arr.map(p => {
       const locked = state.guesses[p.id]?.locked;
-      return `<span class="badge ${locked ? 'locked' : ''}">${escapeHtml(p.name)} ${locked ? '✔' : '...'}</span>`;
+      const color = getPlayerColor(p.id);
+      return `<span class="badge ${locked ? 'locked' : ''}" style="${!locked ? `border-color:${color}; color:${color};` : ''}">${escapeHtml(p.name)} ${locked ? '✔' : '...'}</span>`;
     }).join("");
   }
 
@@ -1073,6 +1170,7 @@
   }
 
   function calcYearScore(guess, real) {
+    if (!guess || guess < 1000) return 0;
     const diff = Math.abs(guess - real);
     if (diff === 0) return 1000;
     return Math.max(0, Math.round(1000 - diff * 40));
@@ -1081,17 +1179,29 @@
   function hostFinalizeRound() {
     clearInterval(state.timerInterval);
     const real = state.currentEvent.year;
+    const roundEntries = [];
+
     Object.values(state.players).forEach(p => {
-      const g = state.guesses[p.id]?.value;
-      if (g !== undefined && g > 0) {
-        const pts = calcYearScore(g, real);
-        state.players[p.id].score = (state.players[p.id].score || 0) + pts;
-        state.guesses[p.id].pts = pts;
-      } else {
-        state.guesses[p.id] = { value: 0, locked: true, pts: 0 };
-      }
+      const g = state.guesses[p.id]?.value || 0;
+      const pts = calcYearScore(g, real);
+      state.players[p.id].score = (state.players[p.id].score || 0) + pts;
+      state.guesses[p.id] = { value: g, locked: true, pts };
+      roundEntries.push({
+        id: p.id,
+        name: p.name,
+        guess: g,
+        pts
+      });
     });
-    send("show_result", { players: state.players, guesses: state.guesses });
+
+    state.matchHistory.push({
+      round: state.currentRound,
+      eventText: state.currentEvent.text,
+      realYear: real,
+      entries: roundEntries
+    });
+
+    send("show_result", { players: state.players, guesses: state.guesses, matchHistory: state.matchHistory });
     showResultScreen();
   }
 
@@ -1113,13 +1223,15 @@
     const body = document.getElementById("resultTableBody");
     body.innerHTML = Object.values(state.players).map(p => {
       const g = state.guesses[p.id]?.value || 0;
-      const diff = Math.abs(g - real);
+      const isNoAnswer = g < 1000;
+      const diff = isNoAnswer ? "-" : Math.abs(g - real);
       const pts = state.guesses[p.id]?.pts ?? calcYearScore(g, real);
+      const color = getPlayerColor(p.id);
       return `
-        <tr>
-          <td style="font-weight:800;">${escapeHtml(p.name)}</td>
-          <td class="mono">${g}</td>
-          <td class="mono">${diff === 0 ? "TAM İSABET" : diff + " YIL"}</td>
+        <tr style="box-shadow: inset 4px 0 0 ${color};">
+          <td>${renderPlayerChip(p)}</td>
+          <td class="mono">${isNoAnswer ? "CEVAP YOK" : g}</td>
+          <td class="mono">${isNoAnswer ? "-" : (diff === 0 ? "TAM İSABET" : diff + " YIL")}</td>
           <td class="mono" style="color:var(--accent); font-weight:800;">+${pts}</td>
           <td class="mono" style="font-weight:800;">${p.score || 0}</td>
         </tr>
@@ -1132,7 +1244,7 @@
   async function hostNextRound() {
     if (!state.isHost) return;
     if (state.currentRound >= state.settings.rounds) {
-      send("match_end", { players: state.players });
+      send("match_end", { players: state.players, matchHistory: state.matchHistory });
       showFinalPodium();
     } else {
       state.currentRound++;
@@ -1146,10 +1258,32 @@
     document.getElementById("finalPodium").innerHTML = sorted.map((p, idx) => `
       <div class="podium-pillar rank-${idx + 1}">
         <span class="medal-tag">${medals[idx]}</span>
-        <div style="font-size:20px; font-weight:900;">${escapeHtml(p.name)}</div>
+        <div style="font-size:20px; font-weight:900; display:flex; justify-content:center;">${renderPlayerChip(p)}</div>
         <div class="podium-score">${p.score || 0} P</div>
       </div>
     `).join("");
+
+    const summaryBody = document.getElementById("finalSummaryTableBody");
+    const rows = [];
+    (state.matchHistory || []).forEach(r => {
+      r.entries.forEach(entry => {
+        const color = getPlayerColor(entry.id);
+        rows.push(`
+          <tr style="box-shadow: inset 4px 0 0 ${color};">
+            <td class="mono" style="font-weight:800;">#${r.round}</td>
+            <td style="max-width:300px; font-size:12.5px;">${escapeHtml(r.eventText)}</td>
+            <td class="mono" style="font-weight:900; color:var(--accent);">${r.realYear}</td>
+            <td>${renderPlayerChip(entry)}</td>
+            <td class="mono">${entry.guess < 1000 ? "CEVAP YOK" : entry.guess}</td>
+            <td class="mono" style="font-weight:800;">+${entry.pts}</td>
+          </tr>
+        `);
+      });
+    });
+    summaryBody.innerHTML = rows.length > 0
+      ? rows.join("")
+      : `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Özet kaydı bulunamadı.</td></tr>`;
+
     switchView("view-final");
   }
 
