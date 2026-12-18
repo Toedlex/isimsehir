@@ -48,7 +48,67 @@
       --shadow-sm: 2px 2px 0px #E85D04;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+/* Her oyun kartına kendi rengi (aynı doygunlukta) */
+    .game-card {
+      --card-accent: var(--accent);
+      --card-accent-fg: var(--accent-fg);
+    }
 
+    .game-card.theme-isimsehir {
+      --card-accent: #E85D04;
+      --card-accent-fg: #FFF6E9;
+    }
+    [data-theme="dark"] .game-card.theme-isimsehir {
+      --card-accent: #FF8C42;
+      --card-accent-fg: #1A0F0A;
+    }
+
+    .game-card.theme-etiket {
+      --card-accent: #2A9D8F;
+      --card-accent-fg: #FFFFFF;
+    }
+    [data-theme="dark"] .game-card.theme-etiket {
+      --card-accent: #4ECDC4;
+      --card-accent-fg: #0A1412;
+    }
+
+    .game-card.theme-time {
+      --card-accent: #4F46E5;
+      --card-accent-fg: #FFFFFF;
+    }
+    [data-theme="dark"] .game-card.theme-time {
+      --card-accent: #818CF8;
+      --card-accent-fg: #0D0B1A;
+    }
+
+    .game-card.theme-parolla {
+      --card-accent: #D97706;
+      --card-accent-fg: #FFFFFF;
+    }
+    [data-theme="dark"] .game-card.theme-parolla {
+      --card-accent: #FBBF24;
+      --card-accent-fg: #1A1205;
+    }
+
+    /* Kart içi buton ve rozetlerin kendi rengini alması */
+    .game-card .btn-play,
+    .game-card .card-btn,
+    .game-card button.play {
+      background: var(--card-accent) !important;
+      color: var(--card-accent-fg) !important;
+      border-color: var(--border);
+    }
+
+    .game-card:hover {
+      border-color: var(--card-accent);
+      box-shadow: 6px 6px 0px var(--card-accent);
+    }
+
+    .game-card .game-badge,
+    .game-card .step-tag.colored {
+      background: var(--card-accent);
+      color: var(--card-accent-fg);
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
@@ -267,7 +327,7 @@
     </div>
 
     <div class="games-grid">
-      <article class="game-card">
+      <article class="game-card theme-isimsehir">
         <div>
           <div class="card-top" style="margin-bottom: 16px;">
             <span class="tag">OYUN // 01</span>
@@ -286,7 +346,7 @@
         <a href="./isimsehir.html" class="play-link primary">GİR OYNA →</a>
       </article>
 
-      <article class="game-card">
+      <article class="game-card theme-etiket">
         <div>
           <div class="card-top" style="margin-bottom: 16px;">
             <span class="tag">OYUN // 02</span>
@@ -305,7 +365,7 @@
         <a href="./fiyattahmin.html" class="play-link secondary">GİR OYNA →</a>
       </article>
 
-      <article class="game-card">
+      <article class="game-card theme-time">
         <div>
           <div class="card-top" style="margin-bottom: 16px;">
             <span class="tag">OYUN // 03</span>
@@ -323,7 +383,7 @@
         </div>
         <a href="./yilavcisi.html" class="play-link tertiary">GİR OYNA →</a>
       </article>
-       <article class="game-card">
+       <article class="game-card theme-parolla">
         <div>
           <div class="card-top" style="margin-bottom: 16px;">
             <span class="tag">OYUN // 04</span>
