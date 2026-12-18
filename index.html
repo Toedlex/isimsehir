@@ -15,37 +15,39 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #F4F4F0;
+      --bg: #F7F7F2;
       --surface: #FFFFFF;
-      --surface-alt: #EAEAE4;
-      --text: #111111;
-      --text-muted: #5A5A55;
-      --border: #111111;
-      --accent: #FF3B00;
+      --surface-alt: #EFEFE8;
+      --text: #0E0E0E;
+      --text-muted: #52524C;
+      --border: #0E0E0E;
+      --accent: #FF4D00;      /* Canlı Mercan / İsim Şehir */
       --accent-fg: #FFFFFF;
-      --aram: #7C3AED;
-      --teal: #0D9488;
-      --teal-fg: #FFFFFF;
-      --grid-line: rgba(17, 17, 17, 0.06);
-      --shadow: 5px 5px 0px #111111;
-      --shadow-sm: 2px 2px 0px #111111;
+      --aram: #8B5CF6;        /* Canlı Siber Mor / Etiket Avcısı */
+      --aram-fg: #FFFFFF;
+      --teal: #00C98D;        /* Canlı Mint Turkuaz / Yıl Avcısı */
+      --teal-fg: #0E0E0E;
+      --grid-line: rgba(14, 14, 14, 0.07);
+      --shadow: 5px 5px 0px #0E0E0E;
+      --shadow-sm: 2px 2px 0px #0E0E0E;
     }
 
     [data-theme="dark"] {
-      --bg: #0D0D0D;
-      --surface: #161616;
-      --surface-alt: #202020;
-      --text: #F2F2EE;
-      --text-muted: #999992;
-      --border: #F2F2EE;
-      --accent: #FF4D1A;
-      --accent-fg: #0D0D0D;
-      --aram: #9333EA;
-      --teal: #14B8A6;
-      --teal-fg: #0D0D0D;
-      --grid-line: rgba(255, 255, 255, 0.05);
-      --shadow: 5px 5px 0px #F2F2EE;
-      --shadow-sm: 2px 2px 0px #F2F2EE;
+      --bg: #0A0A0C;
+      --surface: #141418;
+      --surface-alt: #1E1E24;
+      --text: #F6F6F2;
+      --text-muted: #9E9EA8;
+      --border: #F6F6F2;
+      --accent: #FF5E1A;      /* Neon Turuncu */
+      --accent-fg: #0A0A0C;
+      --aram: #A855F7;        /* Neon Mor */
+      --aram-fg: #FFFFFF;
+      --teal: #00F5A0;        /* Neon Mint */
+      --teal-fg: #0A0A0C;
+      --grid-line: rgba(255, 255, 255, 0.06);
+      --shadow: 5px 5px 0px #F6F6F2;
+      --shadow-sm: 2px 2px 0px #F6F6F2;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -54,7 +56,7 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      min-height: 80vh;
+      min-height: 85vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -73,6 +75,11 @@
       margin: auto;
     }
 
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
     header {
       display: flex;
       justify-content: space-between;
@@ -84,6 +91,7 @@
       border: 2px solid var(--border);
       box-shadow: var(--shadow-sm);
       margin-bottom: 36px;
+      animation: cardEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .brand-badge {
@@ -113,17 +121,29 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.15s ease;
     }
 
-    button:hover, .play-link:hover {
+    button:hover:not(:disabled),
+    .play-link:hover {
       transform: translate(-2px, -2px);
       box-shadow: 4px 4px 0px var(--border);
+      filter: brightness(1.06);
+    }
+
+    button:active:not(:disabled),
+    .play-link:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--border);
+      transition-duration: 0.05s;
     }
 
     .hero {
       text-align: center;
       margin-bottom: 36px;
+      animation: cardEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
     }
 
     .hero h1 {
@@ -153,10 +173,31 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 20px;
-      transition: transform 0.12s ease;
+      animation: cardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.18s ease;
     }
 
-    .game-card:hover { transform: translate(-2px, -2px); }
+    .game-card:nth-child(1) { animation-delay: 0.06s; }
+    .game-card:nth-child(2) { animation-delay: 0.14s; }
+    .game-card:nth-child(3) { animation-delay: 0.22s; }
+
+    .game-card:nth-child(1):hover {
+      transform: translate(-4px, -4px);
+      box-shadow: 9px 9px 0px var(--accent);
+      border-color: var(--accent);
+    }
+    .game-card:nth-child(2):hover {
+      transform: translate(-4px, -4px);
+      box-shadow: 9px 9px 0px var(--aram);
+      border-color: var(--aram);
+    }
+    .game-card:nth-child(3):hover {
+      transform: translate(-4px, -4px);
+      box-shadow: 9px 9px 0px var(--teal);
+      border-color: var(--teal);
+    }
 
     .card-top {
       display: flex;
@@ -173,7 +214,7 @@
       background: var(--surface-alt);
     }
 
-    .tag.aram { background: var(--aram); color: #FFFFFF; border-color: var(--aram); }
+    .tag.aram { background: var(--aram); color: var(--aram-fg); border-color: var(--border); }
     .tag.price { background: var(--accent); color: var(--accent-fg); border-color: var(--border); }
     .tag.year { background: var(--teal); color: var(--teal-fg); border-color: var(--border); }
 
@@ -204,7 +245,7 @@
     }
 
     .play-link.primary { background: var(--accent); color: var(--accent-fg); width: 100%; padding: 14px; font-size: 14px; }
-    .play-link.secondary { background: var(--aram); color: #FFFFFF; width: 100%; padding: 14px; font-size: 14px; }
+    .play-link.secondary { background: var(--aram); color: var(--aram-fg); width: 100%; padding: 14px; font-size: 14px; }
     .play-link.tertiary { background: var(--teal); color: var(--teal-fg); width: 100%; padding: 14px; font-size: 14px; }
 
     footer {
