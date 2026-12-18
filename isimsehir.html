@@ -654,11 +654,12 @@
       ? "Oyun devam ederken ARAM modu değiştirilemez"
       : "ARAM Modunu Aç / Kapat";
   }
-function toggleAramMode() {
-    if (isMatchInProgress()) {
+	function toggleAramMode() {
+		if (isMatchInProgress()) {
       showToast("Oyun devam ederken ARAM modu değiştirilemez!");
       return;
-    }
+		}
+	}
   function toggleAramMode() {
     if (isMatchInProgress()) {
       showToast("Oyun devam ederken ARAM modu değiştirilemez!");
@@ -1673,7 +1674,7 @@ function toggleAramMode() {
       return `<tr><td class="mono" style="font-weight:800;">${cat}</td>${cells}</tr>`;
     }).join("");
   }
-
+  
   function castMyWordBallot(cellKey) {
     if (!state.voteBallots[cellKey]) state.voteBallots[cellKey] = {};
     const current = state.voteBallots[cellKey][myId] !== false;
