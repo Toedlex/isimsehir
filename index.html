@@ -91,7 +91,14 @@
       --card-accent: #FB7185;
       --card-accent-fg: #1F080D;
     }
-
+.game-card.theme-hl {
+      --card-accent: #0369A1;
+      --card-accent-fg: #FFFFFF;
+    }
+    [data-theme="dark"] .game-card.theme-hl {
+      --card-accent: #38BDF8;
+      --card-accent-fg: #081824;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
@@ -389,6 +396,24 @@
           </div>
         </div>
         <a href="./parolla.html" class="play-link">GİR OYNA →</a>
+      </article>
+      <article class="game-card theme-hl">
+        <div>
+          <div class="card-top" style="margin-bottom: 16px;">
+            <span class="tag">OYUN // 05</span>
+            <span class="tag accent-tag">CANLI API</span>
+          </div>
+          <h2 class="game-title">HIGHER / LOWER</h2>
+          <p class="game-desc">
+            Ülke nüfusu, yüzölçümü ve Vikipedi popülerliği ile canlı veride seri yakala.
+          </p>
+          <div class="meta-list">
+            <span class="meta-pill">CANLI VERİ</span>
+            <span class="meta-pill">3 FARKLI MOD</span>
+            <span class="meta-pill">REKOR TAKİBİ</span>
+          </div>
+        </div>
+        <a href="./higherlower.html" class="play-link">GİR OYNA →</a>
       </article>
     </div>
 
