@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HIGHER OR LOWER — GİZLİBİLGİ Games</title>
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem("gizlibilgi_theme") || "light";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F7F2;
+      --surface: #FFF6E9;
+      --surface-alt: #FFE8CC;
+      --text: #2C1810;
+      --text-muted: #7A5240;
+      --border: #2C1810;
+      --accent: #0369A1;          /* Deniz Mavisi */
+      --accent-fg: #FFFFFF;
+      --success: #52B788;
+      --warning: #F4A261;
+      --danger: #D62828;
+      --grid-line: rgba(3, 105, 161, 0.10);
+      --shadow: 5px 5px 0px #2C1810;
+      --shadow-sm: 2px 2px 0px #2C1810;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0A0A0C;
+      --surface: #1F1612;
+      --surface-alt: #2E2019;
+      --text: #FFEDE0;
+      --text-muted: #C9A28C;
+      --border: #38BDF8;
+      --accent: #38BDF8;          /* Açık Deniz Mavisi */
+      --accent-fg: #081824;
+      --success: #74C69D;
+      --warning: #FFAD60;
+      --danger: #FF595E;
+      --grid-line: rgba(56, 189, 248, 0.08);
+      --shadow: 5px 5px 0px #0369A1;
+      --shadow-sm: 2px 2px 0px #0369A1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Ölçülü RGB hover animasyonu */
+    @keyframes rgbBorder {
+      0%   { border-color: #FF5E5B; box-shadow: 5px 5px 0px #FF5E5B; }
+      33%  { border-color: #38BDF8; box-shadow: 5px 5px 0px #38BDF8; }
+      66%  { border-color: #52B788; box-shadow: 5px 5px 0px #52B788; }
+      100% { border-color: #FF5E5B; box-shadow: 5px 5px 0px #FF5E5B; }
+    }
+
+    @keyframes rgbBorderSm {
+      0%   { border-color: #FF5E5B; box-shadow: 3px 3px 0px #FF5E5B; }
+      33%  { border-color: #38BDF8; box-shadow: 3px 3px 0px #38BDF8; }
+      66%  { border-color: #52B788; box-shadow: 3px 3px 0px #52B788; }
+      100% { border-color: #FF5E5B; box-shadow: 3px 3px 0px #FF5E5B; }
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 32px 32px;
+      padding: 18px 16px 36px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .container { width: 100%; max-width: 1020px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-badge {
+      background: var(--text);
+      color: var(--bg);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 5px 9px;
+      border: 1.5px solid var(--border);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+    }
+    .brand h1 { font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; }
+
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+    .dot.online { background: var(--success); box-shadow: 0 0 8px var(--success); }
+
+    button, .btn-link {
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      box-shadow: var(--shadow-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.15s ease;
+    }
+    button:hover:not(:disabled), .btn-link:hover {
+      transform: translate(-2px, -2px);
+      animation: rgbBorderSm 2.4s linear infinite;
+    }
+    button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; animation: none; }
+    button.primary { background: var(--accent); color: var(--accent-fg); }
+    button.higher { background: var(--success); color: #0E1F16; }
+    button.lower { background: var(--danger); color: #FFFFFF; }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeSlideIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .mode-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mode-card:hover {
+      transform: translate(-3px, -3px);
+      animation: rgbBorder 2.6s linear infinite;
+    }
+    .mode-title { font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; }
+    .mode-desc { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
+    .mode-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      display: inline-block;
+    }
+
+    /* OYUN HUD */
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .hud-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 12px;
+      text-align: center;
+    }
+    .hud-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .hud-value { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 900; margin-top: 2px; }
+
+    /* VS ARENA */
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 760px) {
+      .arena { grid-template-columns: 1fr; }
+      .vs-badge { margin: 0 auto; }
+    }
+
+    .fighter-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 300px;
+      gap: 12px;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+    .fighter-card.right:hover {
+      animation: rgbBorder 2.6s linear infinite;
+    }
+    .fighter-card.correct { border-color: var(--success); box-shadow: 5px 5px 0px var(--success); }
+    .fighter-card.wrong { border-color: var(--danger); box-shadow: 5px 5px 0px var(--danger); }
+
+    .flag-img {
+      width: 110px;
+      height: auto;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .fighter-name { font-size: 26px; font-weight: 900; line-height: 1.2; word-break: break-word; }
+    .fighter-sub { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; }
+    .fighter-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--accent);
+      margin-top: 6px;
+    }
+
+    .vs-badge {
+      align-self: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 900;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--text);
+      color: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .action-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 240px;
+      margin-top: 8px;
+    }
+    .action-btns button { padding: 13px 16px; font-size: 14px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      border: 2px solid var(--accent);
+      padding: 12px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="brand">
+      <a href="./" class="brand-badge">← GİZLİBİLGİ GAMES</a>
+      <h1>HIGHER / LOWER</h1>
+    </div>
+    <div class="header-controls">
+      <div class="status-pill">
+        <span class="dot" id="apiDot"></span>
+        <span id="apiText">CANLI API</span>
+      </div>
+      <button id="themeToggle" onclick="toggleTheme()">TEMA: KOYU</button>
+    </div>
+  </header>
+
+  <!-- 1. MOD SEÇİMİ -->
+  <section id="view-home" class="view active">
+    <div class="card">
+      <h2 style="font-size: 24px; font-weight: 900; text-transform: uppercase;">HANGİSİ DAHA YÜKSEK?</h2>
+      <p style="font-size: 14px; color: var(--text-muted); margin-top: 6px;">
+        Ekstra dosya olmadan canlı verilerle seri yakala. Bir yanlışta tur biter.
+      </p>
+
+      <div class="mode-grid">
+        <div class="mode-card">
+          <div>
+            <span class="mode-meta" id="best-population">REKOR: 0</span>
+            <h3 class="mode-title" style="margin-top: 10px;">ÜLKE NÜFUSU</h3>
+            <p class="mode-desc" style="margin-top: 6px;">Hangi ülkenin nüfusu daha kalabalık? Canlı bayraklarla tahmin et.</p>
+          </div>
+          <button class="primary" onclick="startMode('population')">▶ BAŞLA</button>
+        </div>
+
+        <div class="mode-card">
+          <div>
+            <span class="mode-meta" id="best-area">REKOR: 0</span>
+            <h3 class="mode-title" style="margin-top: 10px;">YÜZÖLÇÜMÜ</h3>
+            <p class="mode-desc" style="margin-top: 6px;">Haritada hangi ülke daha büyük alana (km²) sahip?</p>
+          </div>
+          <button class="primary" onclick="startMode('area')">▶ BAŞLA</button>
+        </div>
+
+        <div class="mode-card">
+          <div>
+            <span class="mode-meta" id="best-wiki">REKOR: 0</span>
+            <h3 class="mode-title" style="margin-top: 10px;">VİKİPEDİ POPÜLERLİĞİ</h3>
+            <p class="mode-desc" style="margin-top: 6px;">Geçen ay Türkçe Vikipedi'de hangi başlık daha çok okundu?</p>
+          </div>
+          <button class="primary" onclick="startMode('wiki')">▶ BAŞLA</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. OYUN EKRANI -->
+  <section id="view-game" class="view">
+    <div class="hud">
+      <div class="hud-box">
+        <span class="hud-label">AKTİF MOD</span>
+        <span class="hud-value" style="font-size: 16px; margin-top: 8px;" id="hudMode">-</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">SERİ (SKOR)</span>
+        <span class="hud-value" style="color: var(--accent);" id="hudScore">0</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">EN YÜKSEK</span>
+        <span class="hud-value" id="hudBest">0</span>
+      </div>
+    </div>
+
+    <div class="arena">
+      <div class="fighter-card" id="leftCard">
+        <img id="leftFlag" class="flag-img" style="display:none;" alt="Bayrak" />
+        <div class="fighter-name" id="leftName">-</div>
+        <div class="fighter-sub" id="leftSub"></div>
+        <div class="fighter-value" id="leftValue">0</div>
+      </div>
+
+      <div class="vs-badge">VS</div>
+
+      <div class="fighter-card right" id="rightCard">
+        <img id="rightFlag" class="flag-img" style="display:none;" alt="Bayrak" />
+        <div class="fighter-name" id="rightName">-</div>
+        <div class="fighter-sub" id="rightSub"></div>
+        <div class="fighter-value" id="rightValue" style="display:none;">0</div>
+        <div class="action-btns" id="guessButtons">
+          <button class="higher" onclick="guess('higher')">▲ DAHA YÜKSEK</button>
+          <button class="lower" onclick="guess('lower')">▼ DAHA DÜŞÜK</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+      <button onclick="switchView('view-home')">← MOD DEĞİŞTİR</button>
+    </div>
+  </section>
+
+  <!-- 3. OYUN BİTTİ -->
+  <section id="view-gameover" class="view">
+    <div class="card" style="text-align: center; padding: 36px 24px;">
+      <span class="brand-badge">TUR BİTTİ</span>
+      <h2 style="font-size: 32px; font-weight: 900; margin-top: 12px;">SERİ KIRILDI</h2>
+      <p style="color: var(--text-muted); margin-top: 8px;" id="gameOverDetail"></p>
+      <div class="mono" style="font-size: 42px; font-weight: 900; color: var(--accent); margin: 18px 0;" id="finalScore">0</div>
+      <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+        <button class="primary" onclick="restartCurrentMode()">↻ TEKRAR OYNA</button>
+        <button onclick="switchView('view-home')">MOD SEÇ</button>
+        <a href="./" class="btn-link">← GİZLİBİLGİ GAMES</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let currentMode = "population";
+  let pool = [];
+  let leftItem = null;
+  let rightItem = null;
+  let score = 0;
+  let isAnimating = false;
+
+  const MODE_META = {
+    population: { label: "ÜLKE NÜFUSU", unit: "kişi" },
+    area: { label: "YÜZÖLÇÜMÜ", unit: "km²" },
+    wiki: { label: "VİKİPEDİ OKUNMA", unit: "görüntülenme" }
+  };
+
+  function syncThemeButton() {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    document.getElementById("themeToggle").textContent = current === "dark" ? "TEMA: AÇIK" : "TEMA: KOYU";
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    const next = current === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("gizlibilgi_theme", next);
+    syncThemeButton();
+  }
+  syncThemeButton();
+
+  function getBest(mode) {
+    return parseInt(localStorage.getItem(`hl_best_${mode}`) || "0", 10);
+  }
+  function setBest(mode, val) {
+    if (val > getBest(mode)) localStorage.setItem(`hl_best_${mode}`, String(val));
+    refreshBestBadges();
+  }
+  function refreshBestBadges() {
+    document.getElementById("best-population").textContent = `REKOR: ${getBest("population")}`;
+    document.getElementById("best-area").textContent = `REKOR: ${getBest("area")}`;
+    document.getElementById("best-wiki").textContent = `REKOR: ${getBest("wiki")}`;
+  }
+  refreshBestBadges();
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function switchView(id) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  }
+
+  function fmt(num) {
+    return Number(num).toLocaleString("tr-TR");
+  }
+
+  async function fetchCountries(mode) {
+    const res = await fetch("https://restcountries.com/v3.1/all?fields=name,translations,population,area,flags");
+    if (!res.ok) throw new Error("REST Countries API hatası");
+    const data = await res.json();
+    return data
+      .map(c => {
+        const name = c.translations?.tur?.common || c.name?.common;
+        const value = mode === "population" ? c.population : Math.round(c.area);
+        return { name, value, flag: c.flags?.png || "", sub: mode === "population" ? "Ülke Nüfusu" : "Toplam Alan (km²)" };
+      })
+      .filter(item => item.name && item.value > 0);
+  }
+
+  async function fetchWikiTop() {
+    const now = new Date();
+    const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const y = prev.getFullYear();
+    const m = String(prev.getMonth() + 1).padStart(2, "0");
+    const url = `https://wikimedia.org/api/rest_v1/metrics/pageviews/top/tr.wikipedia/all-access/${y}/${m}/all-days`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("Wikimedia API hatası");
+    const json = await res.json();
+    const articles = json.items?.[0]?.articles || [];
+    return articles
+      .filter(a => {
+        const t = a.article || "";
+        return !t.includes(":") && t !== "Anasayfa" && t !== "Ana_Sayfa" && a.views > 0;
+      })
+      .slice(0, 200)
+      .map(a => ({
+        name: a.article.replace(/_/g, " "),
+        value: a.views,
+        flag: "",
+        sub: `${m}/${y} Vikipedi Görüntülenme`
+      }));
+  }
+
+  function pickRandom(excludeName) {
+    const candidates = pool.filter(i => i.name !== excludeName);
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  async function startMode(mode) {
+    currentMode = mode;
+    const dot = document.getElementById("apiDot");
+    const txt = document.getElementById("apiText");
+    dot.className = "dot";
+    txt.textContent = "VERİ ÇEKİLİYOR...";
+
+    try {
+      pool = mode === "wiki" ? await fetchWikiTop() : await fetchCountries(mode);
+      if (pool.length < 10) throw new Error("Yetersiz veri");
+      dot.className = "dot online";
+      txt.textContent = `CANLI: ${pool.length} ÖĞE`;
+    } catch (e) {
+      dot.className = "dot";
+      txt.textContent = "API HATASI";
+      showToast("Veri çekilemedi, tekrar dene.");
+      return;
+    }
+
+    restartCurrentMode();
+  }
+
+  function restartCurrentMode() {
+    score = 0;
+    isAnimating = false;
+    leftItem = pickRandom("");
+    rightItem = pickRandom(leftItem.name);
+
+    document.getElementById("hudMode").textContent = MODE_META[currentMode].label;
+    document.getElementById("hudScore").textContent = score;
+    document.getElementById("hudBest").textContent = getBest(currentMode);
+
+    renderArena();
+    switchView("view-game");
+  }
+
+  function renderArena() {
+    const lf = document.getElementById("leftFlag");
+    const rf = document.getElementById("rightFlag");
+
+    document.getElementById("leftName").textContent = leftItem.name;
+    document.getElementById("leftSub").textContent = leftItem.sub;
+    document.getElementById("leftValue").textContent = `${fmt(leftItem.value)} ${MODE_META[currentMode].unit}`;
+    if (leftItem.flag) { lf.src = leftItem.flag; lf.style.display = "block"; } else { lf.style.display = "none"; }
+
+    document.getElementById("rightName").textContent = rightItem.name;
+    document.getElementById("rightSub").textContent = rightItem.sub;
+    document.getElementById("rightValue").style.display = "none";
+    document.getElementById("guessButtons").style.display = "flex";
+    if (rightItem.flag) { rf.src = rightItem.flag; rf.style.display = "block"; } else { rf.style.display = "none"; }
+
+    const rc = document.getElementById("rightCard");
+    rc.classList.remove("correct", "wrong");
+  }
+
+  function guess(choice) {
+    if (isAnimating) return;
+    isAnimating = true;
+
+    const rv = document.getElementById("rightValue");
+    const gb = document.getElementById("guessButtons");
+    const rc = document.getElementById("rightCard");
+
+    gb.style.display = "none";
+    rv.style.display = "block";
+    rv.textContent = `${fmt(rightItem.value)} ${MODE_META[currentMode].unit}`;
+
+    const isHigherOrEqual = rightItem.value >= leftItem.value;
+    const isLowerOrEqual = rightItem.value <= leftItem.value;
+    const won = (choice === "higher" && isHigherOrEqual) || (choice === "lower" && isLowerOrEqual);
+
+    if (won) {
+      rc.classList.add("correct");
+      score++;
+      setBest(currentMode, score);
+      document.getElementById("hudScore").textContent = score;
+      document.getElementById("hudBest").textContent = getBest(currentMode);
+
+      setTimeout(() => {
+        leftItem = rightItem;
+        rightItem = pickRandom(leftItem.name);
+        renderArena();
+        isAnimating = false;
+      }, 950);
+    } else {
+      rc.classList.add("wrong");
+      setTimeout(() => {
+        document.getElementById("finalScore").textContent = score;
+        document.getElementById("gameOverDetail").textContent =
+          `${rightItem.name}: ${fmt(rightItem.value)} ${MODE_META[currentMode].unit}`;
+        switchView("view-gameover");
+        isAnimating = false;
+      }, 1100);
+    }
+  }
+</script>
+</body>
+</html>
