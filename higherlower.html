@@ -494,48 +494,24 @@
   }
 
   async function fetchCountries(mode) {
-    // 1. Deneme: REST Countries API (sadeleştirilmiş fields ile)
-    try {
-      const res = await fetch("https://restcountries.com/v3.1/all?fields=name,population,area,flags");
-      if (res.ok) {
-        const data = await res.json();
-        const mapped = data
-          .map(c => ({
-            name: c.name?.common || "",
-            value: mode === "population" ? c.population : Math.round(c.area),
-            flag: c.flags?.png || "",
-            sub: mode === "population" ? "Ülke Nüfusu" : "Toplam Alan (km²)"
-          }))
-          .filter(item => item.name && item.value > 0);
-        if (mapped.length > 50) return mapped;
-      }
-    } catch (e) {
-      console.warn("REST Countries denemesi başarısız, yedek kaynağa geçiliyor...", e);
-    }
+    const res = await fetch("https://raw.githubusercontent.com/mledoze/countries/master/countries.json");
+    if (!res.ok) throw new Error("Ülke verisi alınamadı");
+    const data = await res.json();
 
-    // 2. Deneme: Yedek açık kaynak JSON (mledoze/countries CDN)
-    try {
-      const res2 = await fetch("https://raw.githubusercontent.com/mledoze/countries/master/countries.json");
-      if (res2.ok) {
-        const data2 = await res2.json();
-        const mapped2 = data2
-          .map(c => {
-            const cca2 = (c.cca2 || "").toLowerCase();
-            return {
-              name: c.translations?.tur?.common || c.name?.common || "",
-              value: mode === "population" ? c.population : Math.round(c.area),
-              flag: cca2 ? `https://flagcdn.com/w160/${cca2}.png` : "",
-              sub: mode === "population" ? "Ülke Nüfusu" : "Toplam Alan (km²)"
-            };
-          })
-          .filter(item => item.name && item.value > 0);
-        if (mapped2.length > 50) return mapped2;
-      }
-    } catch (e2) {
-      console.warn("Yedek CDN de başarısız:", e2);
-    }
+    const mapped = data
+      .map(c => {
+        const cca2 = (c.cca2 || "").toLowerCase();
+        return {
+          name: c.translations?.tur?.common || c.name?.common || "",
+          value: mode === "population" ? c.population : Math.round(c.area),
+          flag: cca2 ? `https://flagcdn.com/w160/${cca2}.png` : "",
+          sub: mode === "population" ? "Ülke Nüfusu" : "Toplam Alan (km²)"
+        };
+      })
+      .filter(item => item.name && item.value > 0);
 
-    throw new Error("Hiçbir ülke veri kaynağına ulaşılamadı");
+    if (mapped.length < 10) throw new Error("Yetersiz ülke verisi");
+    return mapped;
   }
   async function fetchWikiTop() {
     const now = new Date();
