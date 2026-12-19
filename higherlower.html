@@ -260,6 +260,7 @@
       height: auto;
       border: 2px solid var(--border);
       box-shadow: var(--shadow-sm);
+      background: var(--bg);
     }
     .fighter-name { font-size: 26px; font-weight: 900; line-height: 1.2; word-break: break-word; }
     .fighter-sub { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; }
@@ -339,7 +340,7 @@
     <div class="card">
       <h2 style="font-size: 24px; font-weight: 900; text-transform: uppercase;">HANGİSİ DAHA YÜKSEK?</h2>
       <p style="font-size: 14px; color: var(--text-muted); margin-top: 6px;">
-        Ekstra dosya olmadan canlı verilerle seri yakala. Bir yanlışta tur biter.
+        Canlı verilerle 200+ ülke ve Vikipedi başlıkları üzerinden seri yakala. Bir yanlışta tur biter.
       </p>
 
       <div class="mode-grid">
@@ -347,7 +348,7 @@
           <div>
             <span class="mode-meta" id="best-population">REKOR: 0</span>
             <h3 class="mode-title" style="margin-top: 10px;">ÜLKE NÜFUSU</h3>
-            <p class="mode-desc" style="margin-top: 6px;">Hangi ülkenin nüfusu daha kalabalık? Canlı bayraklarla tahmin et.</p>
+            <p class="mode-desc" style="margin-top: 6px;">Hangi ülkenin nüfusu daha kalabalık? World Bank canlı verisi ve bayraklarla tahmin et.</p>
           </div>
           <button class="primary" onclick="startMode('population')">▶ BAŞLA</button>
         </div>
@@ -436,12 +437,76 @@
 <div class="toast" id="toast"></div>
 
 <script>
+  const EMBEDDED_COUNTRIES = [
+    { name: "Türkiye", code: "tr", pop: 85372000, area: 783562 },
+    { name: "Almanya", code: "de", pop: 84607000, area: 357114 },
+    { name: "Fransa", code: "fr", pop: 68373000, area: 551695 },
+    { name: "İngiltere", code: "gb", pop: 68265000, area: 242495 },
+    { name: "İtalya", code: "it", pop: 58997000, area: 301340 },
+    { name: "İspanya", code: "es", pop: 48592000, area: 505992 },
+    { name: "ABD", code: "us", pop: 339996000, area: 9833517 },
+    { name: "Çin", code: "cn", pop: 1411750000, area: 9596961 },
+    { name: "Hindistan", code: "in", pop: 1428627000, area: 3287263 },
+    { name: "Rusya", code: "ru", pop: 144444000, area: 17098242 },
+    { name: "Brezilya", code: "br", pop: 216422000, area: 8515767 },
+    { name: "Japonya", code: "jp", pop: 123294000, area: 377975 },
+    { name: "Kanada", code: "ca", pop: 40097000, area: 9984670 },
+    { name: "Avustralya", code: "au", pop: 26638000, area: 7692024 },
+    { name: "Meksika", code: "mx", pop: 128455000, area: 1964375 },
+    { name: "Endonezya", code: "id", pop: 277534000, area: 1904569 },
+    { name: "Pakistan", code: "pk", pop: 240485000, area: 881913 },
+    { name: "Nijerya", code: "ng", pop: 223804000, area: 923768 },
+    { name: "Bangladeş", code: "bd", pop: 172954000, area: 147570 },
+    { name: "Mısır", code: "eg", pop: 112716000, area: 1002450 },
+    { name: "Arjantin", code: "ar", pop: 46654000, area: 2780400 },
+    { name: "Polonya", code: "pl", pop: 37620000, area: 312696 },
+    { name: "Ukrayna", code: "ua", pop: 36744000, area: 603500 },
+    { name: "Suudi Arabistan", code: "sa", pop: 36947000, area: 2149690 },
+    { name: "İran", code: "ir", pop: 89172000, area: 1648195 },
+    { name: "Güney Kore", code: "kr", pop: 51712000, area: 100210 },
+    { name: "Güney Afrika", code: "za", pop: 60414000, area: 1221037 },
+    { name: "Kolombiya", code: "co", pop: 52085000, area: 1141748 },
+    { name: "Kazakistan", code: "kz", pop: 19606000, area: 2724900 },
+    { name: "Cezayir", code: "dz", pop: 45606000, area: 2381741 },
+    { name: "Fas", code: "ma", pop: 37840000, area: 446550 },
+    { name: "Irak", code: "iq", pop: 45504000, area: 438317 },
+    { name: "Vietnam", code: "vn", pop: 98858000, area: 331212 },
+    { name: "Tayland", code: "th", pop: 71801000, area: 513120 },
+    { name: "Filipinler", code: "ph", pop: 117337000, area: 300000 },
+    { name: "Malezya", code: "my", pop: 34308000, area: 330803 },
+    { name: "Hollanda", code: "nl", pop: 17947000, area: 41850 },
+    { name: "Belçika", code: "be", pop: 11812000, area: 30528 },
+    { name: "İsveç", code: "se", pop: 10551000, area: 450295 },
+    { name: "Norveç", code: "no", pop: 5550000, area: 323802 },
+    { name: "Finlandiya", code: "fi", pop: 5604000, area: 338424 },
+    { name: "İsviçre", code: "ch", pop: 8960000, area: 41284 },
+    { name: "Avusturya", code: "at", pop: 9159000, area: 83871 },
+    { name: "Yunanistan", code: "gr", pop: 10361000, area: 131957 },
+    { name: "Portekiz", code: "pt", pop: 10639000, area: 92212 },
+    { name: "Romanya", code: "ro", pop: 19064000, area: 238397 },
+    { name: "Macaristan", code: "hu", pop: 9584000, area: 93028 },
+    { name: "Çekya", code: "cz", pop: 10873000, area: 78865 },
+    { name: "Danimarka", code: "dk", pop: 5961000, area: 43094 },
+    { name: "İrlanda", code: "ie", pop: 5343000, area: 70273 },
+    { name: "Azerbaycan", code: "az", pop: 10180000, area: 86600 },
+    { name: "Gürcistan", code: "ge", pop: 3714000, area: 69700 },
+    { name: "Özbekistan", code: "uz", pop: 36412000, area: 447400 },
+    { name: "Şili", code: "cl", pop: 19629000, area: 756102 },
+    { name: "Peru", code: "pe", pop: 34352000, area: 1285216 },
+    { name: "Yeni Zelanda", code: "nz", pop: 5269000, area: 268021 },
+    { name: "Küba", code: "cu", pop: 11194000, area: 109884 },
+    { name: "İzlanda", code: "is", pop: 393000, area: 103000 },
+    { name: "Singapur", code: "sg", pop: 5917000, area: 734 },
+    { name: "Katar", code: "qa", pop: 2716000, area: 11586 }
+  ];
+
   let currentMode = "population";
   let pool = [];
   let leftItem = null;
   let rightItem = null;
   let score = 0;
   let isAnimating = false;
+  let cachedTrNames = null;
 
   const MODE_META = {
     population: { label: "ÜLKE NÜFUSU", unit: "kişi" },
@@ -493,26 +558,88 @@
     return Number(num).toLocaleString("tr-TR");
   }
 
-  async function fetchCountries(mode) {
-    const res = await fetch("https://raw.githubusercontent.com/mledoze/countries/master/countries.json");
-    if (!res.ok) throw new Error("Ülke verisi alınamadı");
-    const data = await res.json();
-
-    const mapped = data
-      .map(c => {
-        const cca2 = (c.cca2 || "").toLowerCase();
-        return {
-          name: c.translations?.tur?.common || c.name?.common || "",
-          value: mode === "population" ? c.population : Math.round(c.area),
-          flag: cca2 ? `https://flagcdn.com/w160/${cca2}.png` : "",
-          sub: mode === "population" ? "Ülke Nüfusu" : "Toplam Alan (km²)"
-        };
-      })
-      .filter(item => item.name && item.value > 0);
-
-    if (mapped.length < 10) throw new Error("Yetersiz ülke verisi");
-    return mapped;
+  async function getTrCountryMap() {
+    if (cachedTrNames) return cachedTrNames;
+    try {
+      const res = await fetch("https://raw.githubusercontent.com/mledoze/countries/master/countries.json");
+      if (!res.ok) return {};
+      const data = await res.json();
+      const map = {};
+      data.forEach(c => {
+        const code = (c.cca2 || "").toLowerCase();
+        if (code) {
+          map[code] = c.translations?.tur?.common || c.name?.common || "";
+        }
+      });
+      cachedTrNames = map;
+      return map;
+    } catch {
+      return {};
+    }
   }
+
+  async function fetchCountries(mode) {
+    // 1. Yüzölçümü: GitHub CDN (CORS açık, 250 ülke, Türkçe isimler)
+    if (mode === "area") {
+      try {
+        const res = await fetch("https://raw.githubusercontent.com/mledoze/countries/master/countries.json");
+        if (res.ok) {
+          const data = await res.json();
+          const mapped = data
+            .map(c => {
+              const cca2 = (c.cca2 || "").toLowerCase();
+              return {
+                name: c.translations?.tur?.common || c.name?.common || "",
+                value: Math.round(c.area || 0),
+                flag: cca2 ? `https://flagcdn.com/w160/${cca2}.png` : "",
+                sub: "Toplam Alan (km²)"
+              };
+            })
+            .filter(item => item.name && item.value > 0);
+          if (mapped.length > 100) return mapped;
+        }
+      } catch (e) {
+        console.warn("Area CDN hatası, yedek listeye geçiliyor:", e);
+      }
+    }
+
+    // 2. Nüfus: World Bank API (CORS açık, 200+ ülke) + Türkçe isim eşleştirmesi
+    if (mode === "population") {
+      try {
+        const [wbRes, trMap] = await Promise.all([
+          fetch("https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&per_page=300&mrnev=1"),
+          getTrCountryMap()
+        ]);
+        if (wbRes.ok) {
+          const json = await wbRes.json();
+          const rows = json[1] || [];
+          const mapped = rows
+            .filter(r => r.countryiso3code && r.value > 0 && r.country?.id && r.country.id.length === 2)
+            .map(r => {
+              const code = r.country.id.toLowerCase();
+              return {
+                name: trMap[code] || r.country.value,
+                value: r.value,
+                flag: `https://flagcdn.com/w160/${code}.png`,
+                sub: `Ülke Nüfusu (${r.date})`
+              };
+            });
+          if (mapped.length > 100) return mapped;
+        }
+      } catch (e) {
+        console.warn("World Bank API hatası, yedek listeye geçiliyor:", e);
+      }
+    }
+
+    // 3. Yedek: Gömülü 60 ülke listesi (internet/API çökerse anında devreye girer)
+    return EMBEDDED_COUNTRIES.map(c => ({
+      name: c.name,
+      value: mode === "population" ? c.pop : c.area,
+      flag: `https://flagcdn.com/w160/${c.code}.png`,
+      sub: mode === "population" ? "Ülke Nüfusu" : "Toplam Alan (km²)"
+    }));
+  }
+
   async function fetchWikiTop() {
     const now = new Date();
     const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -553,7 +680,7 @@
       pool = mode === "wiki" ? await fetchWikiTop() : await fetchCountries(mode);
       if (pool.length < 10) throw new Error("Yetersiz veri");
       dot.className = "dot online";
-      txt.textContent = `CANLI: ${pool.length} ÖĞE`;
+      txt.textContent = pool.length > 60 ? `CANLI: ${pool.length} ÖĞE` : `YEDEK: ${pool.length} ÜLKE`;
     } catch (e) {
       dot.className = "dot";
       txt.textContent = "API HATASI";
