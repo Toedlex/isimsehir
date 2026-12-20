@@ -15,232 +15,162 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #F7F7F2;              /* Açık tema arka plan */
-      --surface: #FFF6E9;         /* Sıcak Krem */
-      --surface-alt: #FFE8CC;     /* Pastel Kayısı */
-      --text: #2C1810;            /* Koyu Espresso */
-      --text-muted: #7A5240;      /* Kavrulmuş Tarçın */
+      --bg: #F7F7F2;
+      --surface: #FFF6E9;
+      --surface-alt: #FFE8CC;
+      --text: #2C1810;
+      --text-muted: #7A5240;
       --border: #2C1810;
-      --accent: #E85D04;          /* Ana Hub: Gün Batımı Turuncusu */
+      --accent: #2C1810;
       --accent-fg: #FFF6E9;
-      --success: #52B788;
-      --warning: #F4A261;
-      --danger: #D62828;
-      --grid-line: rgba(232, 93, 4, 0.11);
+      --grid-line: rgba(44, 24, 16, 0.08);
       --shadow: 5px 5px 0px #2C1810;
       --shadow-sm: 2px 2px 0px #2C1810;
     }
 
     [data-theme="dark"] {
-      --bg: #0A0A0C;              /* Koyu tema arka plan */
-      --surface: #1F1612;         /* Koyu Kakao */
-      --surface-alt: #2E2019;     /* Yanık Karamel */
-      --text: #FFEDE0;            /* Sıcak Krem Beyaz */
-      --text-muted: #C9A28C;      /* Pastel Kil */
-      --border: #F4A261;          /* Sıcak Kayısı Çerçeve */
-      --accent: #FF8C42;          /* Ana Hub: Parlak Şeftali */
-      --accent-fg: #1A0F0A;
-      --success: #74C69D;
-      --warning: #FFAD60;
-      --danger: #FF595E;
-      --grid-line: rgba(255, 140, 66, 0.09);
-      --shadow: 5px 5px 0px #E85D04;
-      --shadow-sm: 2px 2px 0px #E85D04;
+      --bg: #0A0A0C;
+      --surface: #1F1612;
+      --surface-alt: #2E2019;
+      --text: #FFEDE0;
+      --text-muted: #C9A28C;
+      --border: #C9A28C;
+      --accent: #FFEDE0;
+      --accent-fg: #1F1612;
+      --grid-line: rgba(255, 237, 224, 0.05);
+      --shadow: 5px 5px 0px #3D2B22;
+      --shadow-sm: 2px 2px 0px #3D2B22;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    /* Her oyun kartına kendi rengi (aynı doygunlukta) */
-    .game-card {
-      --card-accent: var(--accent);
-      --card-accent-fg: var(--accent-fg);
+    @keyframes rgbBorder {
+      0%   { border-color: #FF5E5B; box-shadow: 6px 6px 0px #FF5E5B; }
+      33%  { border-color: #38BDF8; box-shadow: 6px 6px 0px #38BDF8; }
+      66%  { border-color: #52B788; box-shadow: 6px 6px 0px #52B788; }
+      100% { border-color: #FF5E5B; box-shadow: 6px 6px 0px #FF5E5B; }
     }
 
-    .game-card.theme-isimsehir {
-      --card-accent: #E85D04;
-      --card-accent-fg: #FFF6E9;
-    }
-    [data-theme="dark"] .game-card.theme-isimsehir {
-      --card-accent: #FF8C42;
-      --card-accent-fg: #1A0F0A;
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
 
-    .game-card.theme-etiket {
-      --card-accent: #2A9D8F;
-      --card-accent-fg: #FFFFFF;
-    }
-    [data-theme="dark"] .game-card.theme-etiket {
-      --card-accent: #4ECDC4;
-      --card-accent-fg: #0A1412;
-    }
-
-    .game-card.theme-time {
-      --card-accent: #4F46E5;
-      --card-accent-fg: #FFFFFF;
-    }
-    [data-theme="dark"] .game-card.theme-time {
-      --card-accent: #818CF8;
-      --card-accent-fg: #0D0B1A;
-    }
-
-    .game-card.theme-parolla {
-      --card-accent: #BE123C;
-      --card-accent-fg: #FFFFFF;
-    }
-    [data-theme="dark"] .game-card.theme-parolla {
-      --card-accent: #FB7185;
-      --card-accent-fg: #1F080D;
-    }
-.game-card.theme-hl {
-      --card-accent: #0369A1;
-      --card-accent-fg: #FFFFFF;
-    }
-    [data-theme="dark"] .game-card.theme-hl {
-      --card-accent: #38BDF8;
-      --card-accent-fg: #081824;
-    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      min-height: 85vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
+      min-height: 100vh;
       background-image:
         linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
         linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
       background-size: 32px 32px;
-      padding: 24px 16px;
+      padding: 20px 16px 48px;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .container {
-      width: 100%;
-      max-width: 1080px;
-      margin: auto;
-    }
-
-    @keyframes cardEnter {
-      from { opacity: 0; transform: translateY(16px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; }
 
     header {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      padding: 14px 18px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
       background: var(--surface);
       border: 2px solid var(--border);
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 36px;
-      animation: cardEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
+    .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .brand-badge {
       background: var(--text);
       color: var(--bg);
       font-family: 'JetBrains Mono', monospace;
       font-weight: 800;
       font-size: 12px;
-      padding: 5px 10px;
+      padding: 6px 10px;
       border: 1.5px solid var(--border);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
     }
+    .brand h1 { font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; }
 
-    button, .play-link {
+    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    button {
       font-family: 'Inter', sans-serif;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
       border: 2px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      padding: 10px 16px;
+      padding: 9px 14px;
       box-shadow: var(--shadow-sm);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-                  filter 0.15s ease;
+      letter-spacing: 0.03em;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-
-    button:hover:not(:disabled),
-    .play-link:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 4px 4px 0px var(--border);
-      filter: brightness(1.06);
-    }
-
-    button:active:not(:disabled),
-    .play-link:active {
-      transform: translate(2px, 2px);
-      box-shadow: 0px 0px 0px var(--border);
-      transition-duration: 0.05s;
-    }
+    button:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0px var(--border); }
+    button:active { transform: translate(2px, 2px); box-shadow: none; }
 
     .hero {
-      text-align: center;
-      margin-bottom: 36px;
-      animation: cardEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 26px 24px;
+      margin-bottom: 24px;
+      animation: fadeSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-
-    .hero h1 {
-      font-size: clamp(38px, 7vw, 68px);
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      text-transform: uppercase;
-      line-height: 1;
-      margin-bottom: 12px;
-    }
-
-    .hero h1 span { color: var(--accent); }
-    .hero p { font-size: 15px; color: var(--text-muted); font-weight: 500; }
+    .hero h2 { font-size: 28px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; }
+    .hero p { font-size: 14.5px; color: var(--text-muted); margin-top: 8px; max-width: 680px; line-height: 1.55; }
 
     .games-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 24px;
+      gap: 20px;
     }
 
     .game-card {
+      --card-accent: var(--accent);
+      --card-accent-fg: var(--accent-fg);
       background: var(--surface);
       border: 2px solid var(--border);
       box-shadow: var(--shadow);
-      padding: 28px 24px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
-      animation: cardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.18s ease;
+      gap: 18px;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+      animation: fadeSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .game-card:hover {
+      transform: translate(-3px, -3px);
+      border-color: var(--card-accent);
+      box-shadow: 6px 6px 0px var(--card-accent);
     }
 
-    .game-card:nth-child(1) { animation-delay: 0.06s; }
-    .game-card:nth-child(2) { animation-delay: 0.14s; }
-    .game-card:nth-child(3) { animation-delay: 0.22s; }
-    .game-card:nth-child(4) { animation-delay: 0.30s; }
+    /* Oyun Renk Temaları */
+    .game-card.theme-parolla { --card-accent: #D97706; --card-accent-fg: #FFFFFF; }
+    [data-theme="dark"] .game-card.theme-parolla { --card-accent: #FBBF24; --card-accent-fg: #1F1612; }
 
-    .game-card:hover {
-      transform: translate(-4px, -4px);
-      box-shadow: 9px 9px 0px var(--card-accent);
-      border-color: var(--card-accent);
+    .game-card.theme-hl { --card-accent: #0369A1; --card-accent-fg: #FFFFFF; }
+    [data-theme="dark"] .game-card.theme-hl { --card-accent: #38BDF8; --card-accent-fg: #081824; }
+    .game-card.theme-hl:hover {
+      animation: rgbBorder 2.6s linear infinite;
     }
 
     .card-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .tag {
@@ -250,198 +180,158 @@
       padding: 4px 8px;
       border: 1.5px solid var(--border);
       background: var(--surface-alt);
+      color: var(--text);
+      letter-spacing: 0.04em;
     }
-
-    .game-card .tag.accent-tag {
+    .tag.accent-tag {
       background: var(--card-accent);
       color: var(--card-accent-fg);
       border-color: var(--border);
     }
 
     .game-title {
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 900;
-      letter-spacing: -0.03em;
       text-transform: uppercase;
-      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .game-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 14px;
     }
 
-    .game-desc { font-size: 14px; color: var(--text-muted); line-height: 1.55; }
-
-    .meta-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
+    .meta-list { display: flex; flex-wrap: wrap; gap: 6px; }
     .meta-pill {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 3px 7px;
+      padding: 4px 8px;
       border: 1.5px solid var(--border);
       background: var(--bg);
+      color: var(--text);
     }
 
-    .game-card .play-link {
+    .play-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 12px 16px;
       background: var(--card-accent);
       color: var(--card-accent-fg);
-      border-color: var(--border);
-      width: 100%;
-      padding: 14px;
-      font-size: 14px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 13px;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
+    .play-link:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0px var(--border); }
+    .play-link:active { transform: translate(2px, 2px); box-shadow: none; }
 
     footer {
+      margin-top: 32px;
       text-align: center;
-      margin-top: 40px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
     }
-
     footer a {
-      color: var(--accent);
-      font-weight: 700;
+      color: var(--text);
+      font-weight: 800;
       text-decoration: none;
+      border-bottom: 1.5px solid var(--border);
     }
-    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+
+<div class="container">
+  <header>
+    <div class="brand">
       <span class="brand-badge">GİZLİBİLGİ GAMES</span>
+      <h1>OYUN MERKEZİ</h1>
+    </div>
+    <div class="header-controls">
       <button id="themeToggle" onclick="toggleTheme()">TEMA: KOYU</button>
-    </header>
-
-    <div class="hero">
-      <h1>GİZLİBİLGİ <span>Games</span></h1>
-      <p>Oda kodunu kur, davet linkini paylaş, oynamaya başla.</p>
     </div>
+  </header>
 
-    <div class="games-grid">
-      <article class="game-card theme-isimsehir">
-        <div>
-          <div class="card-top" style="margin-bottom: 16px;">
-            <span class="tag">OYUN // 01</span>
-            <span class="tag accent-tag">⚡ ARAM DAHİL</span>
-          </div>
-          <h2 class="game-title">İSİM ŞEHİR</h2>
-          <p class="game-desc">
-            Klasik isim şehir veya 6 rastgele kategorili, 120 saniyelik ve 3X puanlı kaotik ARAM modu.
-          </p>
-          <div class="meta-list">
-            <span class="meta-pill">KLASİK ya da ARAM</span>
-            <span class="meta-pill">FARKLI KATEGORİLER</span>
-            <span class="meta-pill">AI BOT</span>
-          </div>
+  <section class="hero">
+    <h2>TARAYICIDA HIZLI & CANLI OYUNLAR</h2>
+    <p>
+      Kurulum yok, hesap yok. Açık kaynak ve canlı API verileriyle beslenen mini oyunları seçip hemen oynamaya başla.
+    </p>
+  </section>
+
+  <main class="games-grid">
+    <!-- OYUN 01: PAROLLA -->
+    <article class="game-card theme-parolla">
+      <div>
+        <div class="card-top" style="margin-bottom: 16px;">
+          <span class="tag">OYUN // 01</span>
+          <span class="tag accent-tag">KELİME</span>
         </div>
-        <a href="./isimsehir.html" class="play-link">GİR OYNA →</a>
-      </article>
-
-      <article class="game-card theme-etiket">
-        <div>
-          <div class="card-top" style="margin-bottom: 16px;">
-            <span class="tag">OYUN // 02</span>
-            <span class="tag accent-tag">YENİ</span>
-          </div>
-          <h2 class="game-title">ETİKET AVCISI</h2>
-          <p class="game-desc">
-            Gerçek ürünlerin etiket fiyatını tahmin et, cevabını kilitle ve en yakın tahmini yaparak yarışmayı kazan.
-          </p>
-          <div class="meta-list">
-            <span class="meta-pill">GERÇEK ÜRÜNLER</span>
-            <span class="meta-pill">KAYNAK LİNK</span>
-            <span class="meta-pill">HIZLI OYUN</span>
-          </div>
+        <h2 class="game-title">PAROLLA</h2>
+        <p class="game-desc">
+          Alfabetik çarkta ipuçlarını takip et, tüm harfleri doğru bilerek süreyi ve skoru alt et.
+        </p>
+        <div class="meta-list">
+          <span class="meta-pill">NASIL OYNANIR</span>
+          <span class="meta-pill">SÜRELİ MOD</span>
+          <span class="meta-pill">TÜRKÇE</span>
         </div>
-        <a href="./fiyattahmin.html" class="play-link">GİR OYNA →</a>
-      </article>
+      </div>
+      <a href="./parolla.html" class="play-link">GİR OYNA →</a>
+    </article>
 
-      <article class="game-card theme-time">
-        <div>
-          <div class="card-top" style="margin-bottom: 16px;">
-            <span class="tag">OYUN // 03</span>
-            <span class="tag accent-tag">YENİ OYUN</span>
-          </div>
-          <h2 class="game-title">TIME GUESSR</h2>
-          <p class="game-desc">
-            Oyun, spor, popüler kültür ve tarihi olayların hangi yılda yaşandığını tahmin et, en yakın yılla puanları topla.
-          </p>
-          <div class="meta-list">
-            <span class="meta-pill">WİKİPEDİA</span>
-            <span class="meta-pill">KAYNAK LİNKİ</span>
-            <span class="meta-pill">GÜNCEL BİLGİLER</span>
-          </div>
+    <!-- OYUN 05: HIGHER / LOWER -->
+    <article class="game-card theme-hl">
+      <div>
+        <div class="card-top" style="margin-bottom: 16px;">
+          <span class="tag">OYUN // 05</span>
+          <span class="tag accent-tag">CANLI API</span>
         </div>
-        <a href="./yilavcisi.html" class="play-link">GİR OYNA →</a>
-      </article>
-
-      <article class="game-card theme-parolla">
-        <div>
-          <div class="card-top" style="margin-bottom: 16px;">
-            <span class="tag">OYUN // 04</span>
-            <span class="tag accent-tag">YENİ OYUN</span>
-          </div>
-          <h2 class="game-title">PAROLLA</h2>
-          <p class="game-desc">
-            Bugünün soru setini oyna ve rekabete katıl ya da sadece bilgini sına.
-          </p>
-          <div class="meta-list">
-            <span class="meta-pill">TDK SÖZLÜK</span>
-            <span class="meta-pill">SADELEŞTİRİLMİŞ</span>
-            <span class="meta-pill">BİLGİ VERİCİ</span>
-          </div>
+        <h2 class="game-title">HIGHER / LOWER</h2>
+        <p class="game-desc">
+          Ülke nüfusu, yüzölçümü, 12 aylık Global Vikipedi arşivi ve PC oyunları (Metacritic / fiyat) ile canlı veride seri yakala.
+        </p>
+        <div class="meta-list">
+          <span class="meta-pill">4 CANLI MOD</span>
+          <span class="meta-pill">PC OYUNLARI</span>
+          <span class="meta-pill">REKOR TAKİBİ</span>
         </div>
-        <a href="./parolla.html" class="play-link">GİR OYNA →</a>
-      </article>
-      <article class="game-card theme-hl">
-        <div>
-          <div class="card-top" style="margin-bottom: 16px;">
-            <span class="tag">OYUN // 05</span>
-            <span class="tag accent-tag">CANLI API</span>
-          </div>
-          <h2 class="game-title">HIGHER / LOWER</h2>
-          <p class="game-desc">
-            Ülke nüfusu, yüzölçümü ve Vikipedi popülerliği ile canlı veride seri yakala.
-          </p>
-          <div class="meta-list">
-            <span class="meta-pill">CANLI VERİ</span>
-            <span class="meta-pill">3 FARKLI MOD</span>
-            <span class="meta-pill">REKOR TAKİBİ</span>
-          </div>
-        </div>
-        <a href="./higherlower.html" class="play-link">GİR OYNA →</a>
-      </article>
-    </div>
+      </div>
+      <a href="./higherlower.html" class="play-link">GİR OYNA →</a>
+    </article>
+  </main>
 
-    <footer>
-      GİZLİBİLGİ GAMES - by <a href="https://x.com/ahmettnecdet" target="_blank" rel="noopener noreferrer">ans</a>
-    </footer>
-  </div>
+  <footer>
+    GİZLİBİLGİ GAMES // made by
+    <a href="https://x.com/ahmettnecdet" target="_blank" rel="noopener noreferrer">ans</a>
+  </footer>
+</div>
 
-  <script>
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("oda")) {
-      window.location.replace(`./isimsehir.html?oda=${encodeURIComponent(params.get("oda"))}`);
-    }
+<script>
+  function syncThemeButton() {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    document.getElementById("themeToggle").textContent = current === "dark" ? "TEMA: AÇIK" : "TEMA: KOYU";
+  }
 
-    function syncThemeButton() {
-      const current = document.documentElement.getAttribute("data-theme") || "light";
-      document.getElementById("themeToggle").textContent = current === "dark" ? "TEMA: AÇIK" : "TEMA: KOYU";
-    }
-
-    function toggleTheme() {
-      const current = document.documentElement.getAttribute("data-theme") || "light";
-      const next = current === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("gizlibilgi_theme", next);
-      syncThemeButton();
-    }
-
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    const next = current === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("gizlibilgi_theme", next);
     syncThemeButton();
-  </script>
+  }
+  syncThemeButton();
+</script>
 </body>
 </html>
