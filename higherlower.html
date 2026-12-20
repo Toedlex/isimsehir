@@ -87,7 +87,7 @@
     }
 
     .mono { font-family: 'JetBrains Mono', monospace; }
-    .container { width: 100%; max-width: 1020px; margin: 0 auto; }
+    .container { width: 100%; max-width: 1080px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -165,7 +165,7 @@
 
     select.filter-select {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text);
       background: var(--bg);
@@ -176,9 +176,7 @@
       margin-top: 10px;
       cursor: pointer;
     }
-    select.filter-select:focus {
-      border-color: var(--accent);
-    }
+    select.filter-select:focus { border-color: var(--accent); }
 
     .view { display: none; }
     .view.active { display: block; animation: fadeSlideIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -192,8 +190,8 @@
 
     .mode-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
       margin-top: 18px;
     }
     .mode-card {
@@ -211,8 +209,8 @@
       transform: translate(-3px, -3px);
       animation: rgbBorder 2.6s linear infinite;
     }
-    .mode-title { font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; }
-    .mode-desc { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
+    .mode-title { font-size: 19px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; }
+    .mode-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
     .mode-meta {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
@@ -266,24 +264,25 @@
       gap: 12px;
       transition: transform 0.16s ease, border-color 0.2s ease;
     }
-    .fighter-card.right:hover {
-      animation: rgbBorder 2.6s linear infinite;
-    }
+    .fighter-card.right:hover { animation: rgbBorder 2.6s linear infinite; }
     .fighter-card.correct { border-color: var(--success); box-shadow: 5px 5px 0px var(--success); }
     .fighter-card.wrong { border-color: var(--danger); box-shadow: 5px 5px 0px var(--danger); }
 
     .flag-img {
-      width: 110px;
+      max-width: 140px;
+      max-height: 92px;
+      width: auto;
       height: auto;
+      object-fit: contain;
       border: 2px solid var(--border);
       box-shadow: var(--shadow-sm);
       background: var(--bg);
     }
-    .fighter-name { font-size: 26px; font-weight: 900; line-height: 1.2; word-break: break-word; }
+    .fighter-name { font-size: 24px; font-weight: 900; line-height: 1.2; word-break: break-word; }
     .fighter-sub { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; }
     .fighter-value {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 900;
       color: var(--accent);
       margin-top: 6px;
@@ -357,7 +356,7 @@
     <div class="card">
       <h2 style="font-size: 24px; font-weight: 900; text-transform: uppercase;">HANGİSİ DAHA YÜKSEK?</h2>
       <p style="font-size: 14px; color: var(--text-muted); margin-top: 6px;">
-        Canlı verilerle 200+ ülke ve Global Vikipedi başlıkları üzerinden seri yakala. Bir yanlışta tur biter.
+        Canlı verilerle 200+ ülke, 12 aylık Global Vikipedi arşivi ve PC oyunları üzerinden seri yakala. Bir yanlışta tur biter.
       </p>
 
       <div class="mode-grid">
@@ -383,13 +382,26 @@
           <div>
             <span class="mode-meta" id="best-wiki">REKOR: 0</span>
             <h3 class="mode-title" style="margin-top: 10px;">GLOBAL VİKİPEDİ</h3>
-            <p class="mode-desc" style="margin-top: 6px;">Geçen ay dünya genelinde Vikipedi'de hangi başlık daha çok okundu?</p>
+            <p class="mode-desc" style="margin-top: 6px;">Son 12 ayda dünya genelinde Vikipedi'de hangi başlık daha çok okundu?</p>
             <select id="wikiFilter" class="filter-select" onchange="refreshBestBadges()">
-              <option value="all">Global — Tümü (Temizlenmiş)</option>
-              <option value="media">Global — Film / Dizi / Oyun / Albüm</option>
+              <option value="all">Global — Tümü (12 Ay)</option>
+              <option value="media">Global — Film / Dizi / Oyun</option>
             </select>
           </div>
           <button class="primary" onclick="startMode('wiki')">▶ BAŞLA</button>
+        </div>
+
+        <div class="mode-card">
+          <div>
+            <span class="mode-meta" id="best-games">REKOR: 0</span>
+            <h3 class="mode-title" style="margin-top: 10px;">PC OYUNLARI</h3>
+            <p class="mode-desc" style="margin-top: 6px;">CheapShark canlı verisiyle oyunların Metacritic puanını veya fiyatını kapıştır.</p>
+            <select id="gameFilter" class="filter-select" onchange="refreshBestBadges()">
+              <option value="metacritic">Metacritic Puanı</option>
+              <option value="price">Normal Fiyat (USD)</option>
+            </select>
+          </div>
+          <button class="primary" onclick="startMode('games')">▶ BAŞLA</button>
         </div>
       </div>
     </div>
@@ -414,7 +426,7 @@
 
     <div class="arena">
       <div class="fighter-card" id="leftCard">
-        <img id="leftFlag" class="flag-img" style="display:none;" alt="Bayrak" />
+        <img id="leftFlag" class="flag-img" style="display:none;" alt="Görsel" />
         <div class="fighter-name" id="leftName">-</div>
         <div class="fighter-sub" id="leftSub"></div>
         <div class="fighter-value" id="leftValue">0</div>
@@ -423,7 +435,7 @@
       <div class="vs-badge">VS</div>
 
       <div class="fighter-card right" id="rightCard">
-        <img id="rightFlag" class="flag-img" style="display:none;" alt="Bayrak" />
+        <img id="rightFlag" class="flag-img" style="display:none;" alt="Görsel" />
         <div class="fighter-name" id="rightName">-</div>
         <div class="fighter-sub" id="rightSub"></div>
         <div class="fighter-value" id="rightValue" style="display:none;">0</div>
@@ -523,6 +535,7 @@
 
   let currentMode = "population";
   let currentWikiFilter = "all";
+  let currentGameFilter = "metacritic";
   let pool = [];
   let leftItem = null;
   let rightItem = null;
@@ -533,12 +546,15 @@
   const MODE_META = {
     population: { label: "ÜLKE NÜFUSU", unit: "kişi" },
     area: { label: "YÜZÖLÇÜMÜ", unit: "km²" },
-    wiki_all: { label: "VİKİPEDİ (GLOBAL)", unit: "görüntülenme" },
-    wiki_media: { label: "VİKİPEDİ (MEDYA)", unit: "görüntülenme" }
+    wiki_all: { label: "VİKİPEDİ (12 AY)", unit: "görüntülenme" },
+    wiki_media: { label: "VİKİPEDİ (MEDYA)", unit: "görüntülenme" },
+    games_metacritic: { label: "PC OYUN (METACRITIC)", unit: "puan" },
+    games_price: { label: "PC OYUN (FİYAT)", unit: "USD" }
   };
 
   function getActiveKey() {
     if (currentMode === "wiki") return `wiki_${currentWikiFilter}`;
+    if (currentMode === "games") return `games_${currentGameFilter}`;
     return currentMode;
   }
 
@@ -565,10 +581,13 @@
   }
   function refreshBestBadges() {
     const wikiSelect = document.getElementById("wikiFilter");
+    const gameSelect = document.getElementById("gameFilter");
     const wFilter = wikiSelect ? wikiSelect.value : "all";
+    const gFilter = gameSelect ? gameSelect.value : "metacritic";
     document.getElementById("best-population").textContent = `REKOR: ${getBest("population")}`;
     document.getElementById("best-area").textContent = `REKOR: ${getBest("area")}`;
     document.getElementById("best-wiki").textContent = `REKOR: ${getBest(`wiki_${wFilter}`)}`;
+    document.getElementById("best-games").textContent = `REKOR: ${getBest(`games_${gFilter}`)}`;
   }
   refreshBestBadges();
 
@@ -584,7 +603,10 @@
     document.getElementById(id).classList.add("active");
   }
 
-  function fmt(num) {
+  function fmt(num, key) {
+    if (key === "games_price") {
+      return Number(num).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
     return Number(num).toLocaleString("tr-TR");
   }
 
@@ -597,9 +619,7 @@
       const map = {};
       data.forEach(c => {
         const code = (c.cca2 || "").toLowerCase();
-        if (code) {
-          map[code] = c.translations?.tur?.common || c.name?.common || "";
-        }
+        if (code) map[code] = c.translations?.tur?.common || c.name?.common || "";
       });
       cachedTrNames = map;
       return map;
@@ -609,7 +629,6 @@
   }
 
   async function fetchCountries(mode) {
-    // 1. Yüzölçümü: GitHub CDN (CORS açık, 250 ülke, Türkçe isimler)
     if (mode === "area") {
       try {
         const res = await fetch("https://raw.githubusercontent.com/mledoze/countries/master/countries.json");
@@ -633,7 +652,6 @@
       }
     }
 
-    // 2. Nüfus: World Bank API (CORS açık, 200+ ülke) + Türkçe isim eşleştirmesi
     if (mode === "population") {
       try {
         const [wbRes, trMap] = await Promise.all([
@@ -661,7 +679,6 @@
       }
     }
 
-    // 3. Yedek: Gömülü 60 ülke listesi
     return EMBEDDED_COUNTRIES.map(c => ({
       name: c.name,
       value: mode === "population" ? c.pop : c.area,
@@ -670,6 +687,7 @@
     }));
   }
 
+  // Son 12 ayı paralel çekip 1.500+ eşsiz madde biriktiren Global Vikipedi havuzu
   async function fetchWikiTop(filterType = "all") {
     const now = new Date();
     const badPatterns = [
@@ -681,11 +699,8 @@
       /^\d{4}$/
     ];
 
-    // Son 6 ayı paralel çek (Global Tümü için 2 ay, Medya filtresi için 6 ay yeterli)
-    const monthsBack = filterType === "media" ? 6 : 2;
     const requests = [];
-
-    for (let i = 1; i <= monthsBack; i++) {
+    for (let i = 1; i <= 12; i++) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -712,7 +727,6 @@
         }
 
         const key = t.toLowerCase();
-        // Aynı başlık birden fazla ayda varsa en yüksek görüntülenmeyi tut
         if (!seen.has(key) || a.views > seen.get(key).value) {
           seen.set(key, {
             name: t.replace(/_/g, " "),
@@ -720,17 +734,52 @@
             flag: "",
             sub: filterType === "media"
               ? `${label} Global Vikipedi (Medya)`
-              : `${label} Global Vikipedi Görüntülenme`
+              : `${label} Global Vikipedi (12 Ay)`
           });
         }
       }
     }
 
-    const list = Array.from(seen.values())
-      .sort((a, b) => b.value - a.value)
-      .slice(0, 350);
-
+    const list = Array.from(seen.values());
     if (list.length < 10) throw new Error("Wikimedia API yetersiz veri");
+    return list;
+  }
+
+  // CheapShark API (CORS açık, ücretsiz, yüzlerce popüler PC oyunu)
+  async function fetchGames(filterType = "metacritic") {
+    const pages = [0, 1, 2, 3, 4]; // 5 sayfa × 60 = 300 fırsat içinden tekil oyunlar
+    const requests = pages.map(p =>
+      fetch(`https://www.cheapshark.com/api/1.0/deals?storeID=1&pageSize=60&pageNumber=${p}&sortBy=Metacritic`)
+        .then(r => (r.ok ? r.json() : []))
+        .catch(() => [])
+    );
+
+    const results = await Promise.all(requests);
+    const seen = new Map();
+
+    for (const arr of results) {
+      for (const g of arr) {
+        const title = (g.title || "").trim();
+        if (!title) continue;
+        const val = filterType === "metacritic"
+          ? parseInt(g.metacriticScore || "0", 10)
+          : parseFloat(g.normalPrice || "0");
+        if (val <= 0) continue;
+
+        const key = title.toLowerCase();
+        if (!seen.has(key)) {
+          seen.set(key, {
+            name: title,
+            value: val,
+            flag: g.thumb || "",
+            sub: filterType === "metacritic" ? "Steam / Metacritic Puanı" : "Steam Normal Fiyatı (USD)"
+          });
+        }
+      }
+    }
+
+    const list = Array.from(seen.values());
+    if (list.length < 10) throw new Error("CheapShark API yetersiz veri");
     return list;
   }
 
@@ -741,9 +790,8 @@
 
   async function startMode(mode) {
     currentMode = mode;
-    if (mode === "wiki") {
-      currentWikiFilter = document.getElementById("wikiFilter").value || "all";
-    }
+    if (mode === "wiki") currentWikiFilter = document.getElementById("wikiFilter").value || "all";
+    if (mode === "games") currentGameFilter = document.getElementById("gameFilter").value || "metacritic";
 
     const dot = document.getElementById("apiDot");
     const txt = document.getElementById("apiText");
@@ -751,10 +799,13 @@
     txt.textContent = "VERİ ÇEKİLİYOR...";
 
     try {
-      pool = mode === "wiki" ? await fetchWikiTop(currentWikiFilter) : await fetchCountries(mode);
+      if (mode === "wiki") pool = await fetchWikiTop(currentWikiFilter);
+      else if (mode === "games") pool = await fetchGames(currentGameFilter);
+      else pool = await fetchCountries(mode);
+
       if (pool.length < 10) throw new Error("Yetersiz veri");
       dot.className = "dot online";
-      txt.textContent = pool.length > 60 ? `CANLI: ${pool.length} ÖĞE` : `HAZIR: ${pool.length} ÖĞE`;
+      txt.textContent = `CANLI: ${pool.length} ÖĞE`;
     } catch (e) {
       dot.className = "dot";
       txt.textContent = "API HATASI";
@@ -783,11 +834,12 @@
   function renderArena() {
     const lf = document.getElementById("leftFlag");
     const rf = document.getElementById("rightFlag");
-    const unit = MODE_META[getActiveKey()].unit;
+    const key = getActiveKey();
+    const unit = MODE_META[key].unit;
 
     document.getElementById("leftName").textContent = leftItem.name;
     document.getElementById("leftSub").textContent = leftItem.sub;
-    document.getElementById("leftValue").textContent = `${fmt(leftItem.value)} ${unit}`;
+    document.getElementById("leftValue").textContent = `${fmt(leftItem.value, key)} ${unit}`;
     if (leftItem.flag) { lf.src = leftItem.flag; lf.style.display = "block"; } else { lf.style.display = "none"; }
 
     document.getElementById("rightName").textContent = rightItem.name;
@@ -812,7 +864,7 @@
 
     gb.style.display = "none";
     rv.style.display = "block";
-    rv.textContent = `${fmt(rightItem.value)} ${unit}`;
+    rv.textContent = `${fmt(rightItem.value, key)} ${unit}`;
 
     const isHigherOrEqual = rightItem.value >= leftItem.value;
     const isLowerOrEqual = rightItem.value <= leftItem.value;
@@ -836,7 +888,7 @@
       setTimeout(() => {
         document.getElementById("finalScore").textContent = score;
         document.getElementById("gameOverDetail").textContent =
-          `${rightItem.name}: ${fmt(rightItem.value)} ${unit}`;
+          `${rightItem.name}: ${fmt(rightItem.value, key)} ${unit}`;
         switchView("view-gameover");
         isAnimating = false;
       }, 1100);
