@@ -661,8 +661,18 @@
         if (wbRes.ok) {
           const json = await wbRes.json();
           const rows = json[1] || [];
+          const hasRealMap = Object.keys(trMap).length > 100;
+
           const mapped = rows
-            .filter(r => r.countryiso3code && r.value > 0 && r.country?.id && r.country.id.length === 2)
+            .filter(r => {
+              const code = (r.country?.id || "").toLowerCase();
+              if (!r.countryiso3code || !r.value || r.value <= 0 || code.length !== 2) return false;
+              // Sadece gerçek ülkelerin bulunduğu mledoze listesinde varsa kabul et
+              // (Kıtalar, "World", "Euro area", gelir grupları otomatik elenir)
+              if (hasRealMap) return Boolean(trMap[code]);
+              // Yedek güvenlik: sayısal kodları ele
+              return /^[a-z]{2}$/.test(code);
+            })
             .map(r => {
               const code = r.country.id.toLowerCase();
               return {
@@ -672,6 +682,7 @@
                 sub: `Ülke Nüfusu (${r.date})`
               };
             });
+
           if (mapped.length > 100) return mapped;
         }
       } catch (e) {
