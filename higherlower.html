@@ -163,6 +163,23 @@
     button.higher { background: var(--success); color: #0E1F16; }
     button.lower { background: var(--danger); color: #FFFFFF; }
 
+    select.filter-select {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 8px 10px;
+      outline: none;
+      width: 100%;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    select.filter-select:focus {
+      border-color: var(--accent);
+    }
+
     .view { display: none; }
     .view.active { display: block; animation: fadeSlideIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
@@ -340,7 +357,7 @@
     <div class="card">
       <h2 style="font-size: 24px; font-weight: 900; text-transform: uppercase;">HANGİSİ DAHA YÜKSEK?</h2>
       <p style="font-size: 14px; color: var(--text-muted); margin-top: 6px;">
-        Canlı verilerle 200+ ülke ve Vikipedi başlıkları üzerinden seri yakala. Bir yanlışta tur biter.
+        Canlı verilerle 200+ ülke ve Global Vikipedi başlıkları üzerinden seri yakala. Bir yanlışta tur biter.
       </p>
 
       <div class="mode-grid">
@@ -365,8 +382,12 @@
         <div class="mode-card">
           <div>
             <span class="mode-meta" id="best-wiki">REKOR: 0</span>
-            <h3 class="mode-title" style="margin-top: 10px;">VİKİPEDİ POPÜLERLİĞİ</h3>
-            <p class="mode-desc" style="margin-top: 6px;">Geçen ay Türkçe Vikipedi'de hangi başlık daha çok okundu?</p>
+            <h3 class="mode-title" style="margin-top: 10px;">GLOBAL VİKİPEDİ</h3>
+            <p class="mode-desc" style="margin-top: 6px;">Geçen ay dünya genelinde Vikipedi'de hangi başlık daha çok okundu?</p>
+            <select id="wikiFilter" class="filter-select" onchange="refreshBestBadges()">
+              <option value="all">Global — Tümü (Temizlenmiş)</option>
+              <option value="media">Global — Film / Dizi / Oyun / Albüm</option>
+            </select>
           </div>
           <button class="primary" onclick="startMode('wiki')">▶ BAŞLA</button>
         </div>
@@ -501,6 +522,7 @@
   ];
 
   let currentMode = "population";
+  let currentWikiFilter = "all";
   let pool = [];
   let leftItem = null;
   let rightItem = null;
@@ -511,8 +533,14 @@
   const MODE_META = {
     population: { label: "ÜLKE NÜFUSU", unit: "kişi" },
     area: { label: "YÜZÖLÇÜMÜ", unit: "km²" },
-    wiki: { label: "VİKİPEDİ OKUNMA", unit: "görüntülenme" }
+    wiki_all: { label: "VİKİPEDİ (GLOBAL)", unit: "görüntülenme" },
+    wiki_media: { label: "VİKİPEDİ (MEDYA)", unit: "görüntülenme" }
   };
+
+  function getActiveKey() {
+    if (currentMode === "wiki") return `wiki_${currentWikiFilter}`;
+    return currentMode;
+  }
 
   function syncThemeButton() {
     const current = document.documentElement.getAttribute("data-theme") || "light";
@@ -528,17 +556,19 @@
   }
   syncThemeButton();
 
-  function getBest(mode) {
-    return parseInt(localStorage.getItem(`hl_best_${mode}`) || "0", 10);
+  function getBest(key) {
+    return parseInt(localStorage.getItem(`hl_best_${key}`) || "0", 10);
   }
-  function setBest(mode, val) {
-    if (val > getBest(mode)) localStorage.setItem(`hl_best_${mode}`, String(val));
+  function setBest(key, val) {
+    if (val > getBest(key)) localStorage.setItem(`hl_best_${key}`, String(val));
     refreshBestBadges();
   }
   function refreshBestBadges() {
+    const wikiSelect = document.getElementById("wikiFilter");
+    const wFilter = wikiSelect ? wikiSelect.value : "all";
     document.getElementById("best-population").textContent = `REKOR: ${getBest("population")}`;
     document.getElementById("best-area").textContent = `REKOR: ${getBest("area")}`;
-    document.getElementById("best-wiki").textContent = `REKOR: ${getBest("wiki")}`;
+    document.getElementById("best-wiki").textContent = `REKOR: ${getBest(`wiki_${wFilter}`)}`;
   }
   refreshBestBadges();
 
@@ -631,7 +661,7 @@
       }
     }
 
-    // 3. Yedek: Gömülü 60 ülke listesi (internet/API çökerse anında devreye girer)
+    // 3. Yedek: Gömülü 60 ülke listesi
     return EMBEDDED_COUNTRIES.map(c => ({
       name: c.name,
       value: mode === "population" ? c.pop : c.area,
@@ -640,7 +670,7 @@
     }));
   }
 
-  async function fetchWikiTop() {
+  async function fetchWikiTop(filterType = "all") {
     const now = new Date();
     const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     const y = prev.getFullYear();
@@ -650,20 +680,40 @@
     if (!res.ok) throw new Error("Wikimedia API hatası");
     const json = await res.json();
     const articles = json.items?.[0]?.articles || [];
-    const skip = new Set(["Main_Page", "Special:Search", "Wikipedia:Featured_pictures"]);
-    return articles
-      .filter(a => {
-        const t = a.article || "";
-        return !t.includes(":") && !skip.has(t) && a.views > 0;
-      })
-      .slice(0, 200)
-      .map(a => ({
-        name: a.article.replace(/_/g, " "),
-        value: a.views,
-        flag: "",
-        sub: `${m}/${y} Global Vikipedi Görüntülenme`
-      }));
+
+    const badPatterns = [
+      /^Main_Page$/i,
+      /:/,
+      /^Deaths_in_/i,
+      /^List_of_/i,
+      /\(disambiguation\)$/i,
+      /^\d{4}$/
+    ];
+
+    let filtered = articles.filter(a => {
+      const t = a.article || "";
+      if (a.views <= 0) return false;
+      return !badPatterns.some(rx => rx.test(t));
+    });
+
+    if (filterType === "media") {
+      filtered = filtered.filter(a =>
+        /\((film|TV_series|video_game|song|album|season|miniseries|\d{4}_film)/i.test(a.article)
+      );
+    }
+
+    const labelSub = filterType === "media"
+      ? `${m}/${y} Global Vikipedi (Medya)`
+      : `${m}/${y} Global Vikipedi Görüntülenme`;
+
+    return filtered.slice(0, 200).map(a => ({
+      name: a.article.replace(/_/g, " "),
+      value: a.views,
+      flag: "",
+      sub: labelSub
+    }));
   }
+
   function pickRandom(excludeName) {
     const candidates = pool.filter(i => i.name !== excludeName);
     return candidates[Math.floor(Math.random() * candidates.length)];
@@ -671,16 +721,20 @@
 
   async function startMode(mode) {
     currentMode = mode;
+    if (mode === "wiki") {
+      currentWikiFilter = document.getElementById("wikiFilter").value || "all";
+    }
+
     const dot = document.getElementById("apiDot");
     const txt = document.getElementById("apiText");
     dot.className = "dot";
     txt.textContent = "VERİ ÇEKİLİYOR...";
 
     try {
-      pool = mode === "wiki" ? await fetchWikiTop() : await fetchCountries(mode);
+      pool = mode === "wiki" ? await fetchWikiTop(currentWikiFilter) : await fetchCountries(mode);
       if (pool.length < 10) throw new Error("Yetersiz veri");
       dot.className = "dot online";
-      txt.textContent = pool.length > 60 ? `CANLI: ${pool.length} ÖĞE` : `YEDEK: ${pool.length} ÜLKE`;
+      txt.textContent = pool.length > 60 ? `CANLI: ${pool.length} ÖĞE` : `HAZIR: ${pool.length} ÖĞE`;
     } catch (e) {
       dot.className = "dot";
       txt.textContent = "API HATASI";
@@ -697,9 +751,10 @@
     leftItem = pickRandom("");
     rightItem = pickRandom(leftItem.name);
 
-    document.getElementById("hudMode").textContent = MODE_META[currentMode].label;
+    const key = getActiveKey();
+    document.getElementById("hudMode").textContent = MODE_META[key].label;
     document.getElementById("hudScore").textContent = score;
-    document.getElementById("hudBest").textContent = getBest(currentMode);
+    document.getElementById("hudBest").textContent = getBest(key);
 
     renderArena();
     switchView("view-game");
@@ -708,10 +763,11 @@
   function renderArena() {
     const lf = document.getElementById("leftFlag");
     const rf = document.getElementById("rightFlag");
+    const unit = MODE_META[getActiveKey()].unit;
 
     document.getElementById("leftName").textContent = leftItem.name;
     document.getElementById("leftSub").textContent = leftItem.sub;
-    document.getElementById("leftValue").textContent = `${fmt(leftItem.value)} ${MODE_META[currentMode].unit}`;
+    document.getElementById("leftValue").textContent = `${fmt(leftItem.value)} ${unit}`;
     if (leftItem.flag) { lf.src = leftItem.flag; lf.style.display = "block"; } else { lf.style.display = "none"; }
 
     document.getElementById("rightName").textContent = rightItem.name;
@@ -731,10 +787,12 @@
     const rv = document.getElementById("rightValue");
     const gb = document.getElementById("guessButtons");
     const rc = document.getElementById("rightCard");
+    const key = getActiveKey();
+    const unit = MODE_META[key].unit;
 
     gb.style.display = "none";
     rv.style.display = "block";
-    rv.textContent = `${fmt(rightItem.value)} ${MODE_META[currentMode].unit}`;
+    rv.textContent = `${fmt(rightItem.value)} ${unit}`;
 
     const isHigherOrEqual = rightItem.value >= leftItem.value;
     const isLowerOrEqual = rightItem.value <= leftItem.value;
@@ -743,9 +801,9 @@
     if (won) {
       rc.classList.add("correct");
       score++;
-      setBest(currentMode, score);
+      setBest(key, score);
       document.getElementById("hudScore").textContent = score;
-      document.getElementById("hudBest").textContent = getBest(currentMode);
+      document.getElementById("hudBest").textContent = getBest(key);
 
       setTimeout(() => {
         leftItem = rightItem;
@@ -758,7 +816,7 @@
       setTimeout(() => {
         document.getElementById("finalScore").textContent = score;
         document.getElementById("gameOverDetail").textContent =
-          `${rightItem.name}: ${fmt(rightItem.value)} ${MODE_META[currentMode].unit}`;
+          `${rightItem.name}: ${fmt(rightItem.value)} ${unit}`;
         switchView("view-gameover");
         isAnimating = false;
       }, 1100);
