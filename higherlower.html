@@ -672,15 +672,6 @@
 
   async function fetchWikiTop(filterType = "all") {
     const now = new Date();
-    const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const y = prev.getFullYear();
-    const m = String(prev.getMonth() + 1).padStart(2, "0");
-    const url = `https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/${y}/${m}/all-days`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("Wikimedia API hatası");
-    const json = await res.json();
-    const articles = json.items?.[0]?.articles || [];
-
     const badPatterns = [
       /^Main_Page$/i,
       /:/,
@@ -690,28 +681,57 @@
       /^\d{4}$/
     ];
 
-    let filtered = articles.filter(a => {
-      const t = a.article || "";
-      if (a.views <= 0) return false;
-      return !badPatterns.some(rx => rx.test(t));
-    });
+    // Son 6 ayı paralel çek (Global Tümü için 2 ay, Medya filtresi için 6 ay yeterli)
+    const monthsBack = filterType === "media" ? 6 : 2;
+    const requests = [];
 
-    if (filterType === "media") {
-      filtered = filtered.filter(a =>
-        /\((film|TV_series|video_game|song|album|season|miniseries|\d{4}_film)/i.test(a.article)
+    for (let i = 1; i <= monthsBack; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const url = `https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/${y}/${m}/all-days`;
+      requests.push(
+        fetch(url)
+          .then(r => (r.ok ? r.json() : null))
+          .then(json => ({ label: `${m}/${y}`, articles: json?.items?.[0]?.articles || [] }))
+          .catch(() => ({ label: `${m}/${y}`, articles: [] }))
       );
     }
 
-    const labelSub = filterType === "media"
-      ? `${m}/${y} Global Vikipedi (Medya)`
-      : `${m}/${y} Global Vikipedi Görüntülenme`;
+    const results = await Promise.all(requests);
+    const seen = new Map();
 
-    return filtered.slice(0, 200).map(a => ({
-      name: a.article.replace(/_/g, " "),
-      value: a.views,
-      flag: "",
-      sub: labelSub
-    }));
+    for (const { label, articles } of results) {
+      for (const a of articles) {
+        const t = a.article || "";
+        if (a.views <= 0 || badPatterns.some(rx => rx.test(t))) continue;
+
+        if (filterType === "media") {
+          const isMedia = /\((film|TV_series|video_game|song|album|season|miniseries|franchise|novel|anime|manga|\d{4}_film|\d{4}_video_game)/i.test(t);
+          if (!isMedia) continue;
+        }
+
+        const key = t.toLowerCase();
+        // Aynı başlık birden fazla ayda varsa en yüksek görüntülenmeyi tut
+        if (!seen.has(key) || a.views > seen.get(key).value) {
+          seen.set(key, {
+            name: t.replace(/_/g, " "),
+            value: a.views,
+            flag: "",
+            sub: filterType === "media"
+              ? `${label} Global Vikipedi (Medya)`
+              : `${label} Global Vikipedi Görüntülenme`
+          });
+        }
+      }
+    }
+
+    const list = Array.from(seen.values())
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 350);
+
+    if (list.length < 10) throw new Error("Wikimedia API yetersiz veri");
+    return list;
   }
 
   function pickRandom(excludeName) {
