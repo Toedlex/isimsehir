@@ -260,7 +260,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      min-height: 300px;
+      min-height: 330px;
       gap: 12px;
       transition: transform 0.16s ease, border-color 0.2s ease;
     }
@@ -269,8 +269,8 @@
     .fighter-card.wrong { border-color: var(--danger); box-shadow: 5px 5px 0px var(--danger); }
 
     .flag-img {
-      max-width: 140px;
-      max-height: 92px;
+      max-width: 150px;
+      max-height: 130px;
       width: auto;
       height: auto;
       object-fit: contain;
@@ -382,7 +382,7 @@
           <div>
             <span class="mode-meta" id="best-wiki">REKOR: 0</span>
             <h3 class="mode-title" style="margin-top: 10px;">GLOBAL VİKİPEDİ</h3>
-            <p class="mode-desc" style="margin-top: 6px;">Son 12 ayda dünya genelinde Vikipedi'de hangi başlık daha çok okundu?</p>
+            <p class="mode-desc" style="margin-top: 6px;">Son 12 ayda dünya genelinde Vikipedi'de hangi başlık daha çok okundu? Görseller anlık yüklenir.</p>
             <select id="wikiFilter" class="filter-select" onchange="refreshBestBadges()">
               <option value="all">Global — Tümü (12 Ay)</option>
               <option value="media">Global — Film / Dizi / Oyun</option>
@@ -542,6 +542,7 @@
   let score = 0;
   let isAnimating = false;
   let cachedTrNames = null;
+  const wikiThumbCache = new Map();
 
   const MODE_META = {
     population: { label: "ÜLKE NÜFUSU", unit: "kişi" },
@@ -610,6 +611,23 @@
     return Number(num).toLocaleString("tr-TR");
   }
 
+  async function fetchWikiThumb(title) {
+    if (!title) return "";
+    if (wikiThumbCache.has(title)) return wikiThumbCache.get(title);
+    try {
+      const encoded = encodeURIComponent(title.replace(/ /g, "_"));
+      const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encoded}`);
+      if (!res.ok) { wikiThumbCache.set(title, ""); return ""; }
+      const data = await res.json();
+      const src = data.thumbnail?.source || data.originalimage?.source || "";
+      wikiThumbCache.set(title, src);
+      return src;
+    } catch {
+      wikiThumbCache.set(title, "");
+      return "";
+    }
+  }
+
   async function getTrCountryMap() {
     if (cachedTrNames) return cachedTrNames;
     try {
@@ -670,7 +688,6 @@
               // Sadece gerçek ülkelerin bulunduğu mledoze listesinde varsa kabul et
               // (Kıtalar, "World", "Euro area", gelir grupları otomatik elenir)
               if (hasRealMap) return Boolean(trMap[code]);
-              // Yedek güvenlik: sayısal kodları ele
               return /^[a-z]{2}$/.test(code);
             })
             .map(r => {
@@ -698,7 +715,6 @@
     }));
   }
 
-  // Son 12 ayı paralel çekip 1.500+ eşsiz madde biriktiren Global Vikipedi havuzu
   async function fetchWikiTop(filterType = "all") {
     const now = new Date();
     const badPatterns = [
@@ -756,9 +772,8 @@
     return list;
   }
 
-  // CheapShark API (CORS açık, ücretsiz, yüzlerce popüler PC oyunu)
   async function fetchGames(filterType = "metacritic") {
-    const pages = [0, 1, 2, 3, 4]; // 5 sayfa × 60 = 300 fırsat içinden tekil oyunlar
+    const pages = [0, 1, 2, 3, 4];
     const requests = pages.map(p =>
       fetch(`https://www.cheapshark.com/api/1.0/deals?storeID=1&pageSize=60&pageNumber=${p}&sortBy=Metacritic`)
         .then(r => (r.ok ? r.json() : []))
@@ -861,6 +876,27 @@
 
     const rc = document.getElementById("rightCard");
     rc.classList.remove("correct", "wrong");
+
+    if (currentMode === "wiki") {
+      if (!leftItem.flag) {
+        fetchWikiThumb(leftItem.name).then(url => {
+          if (url && leftItem && leftItem.name === document.getElementById("leftName").textContent) {
+            leftItem.flag = url;
+            lf.src = url;
+            lf.style.display = "block";
+          }
+        });
+      }
+      if (!rightItem.flag) {
+        fetchWikiThumb(rightItem.name).then(url => {
+          if (url && rightItem && rightItem.name === document.getElementById("rightName").textContent) {
+            rightItem.flag = url;
+            rf.src = url;
+            rf.style.display = "block";
+          }
+        });
+      }
+    }
   }
 
   function guess(choice) {
